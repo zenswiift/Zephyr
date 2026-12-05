@@ -46,6 +46,7 @@ android {
         if (releaseStore != null) {
             create("release") {
                 storeFile = file(releaseStore)
+                storeType = "PKCS12"
                 storePassword = secret("storePassword", "AETHER_KEYSTORE_PASSWORD")
                 keyAlias = secret("keyAlias", "AETHER_KEY_ALIAS")
                 keyPassword = secret("keyPassword", "AETHER_KEY_PASSWORD")
