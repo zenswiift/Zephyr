@@ -339,7 +339,6 @@ class Settings(context: Context) {
         _addons.value = distinct
     }
 
-    /** PODIUM's lighter glass instead of the full liquid glass. On unless the listener asks for the full effect. */
     /** Now Playing progress: 0 original dial, 1 clean bar, 2 frosted glass bar. */
     private val _playerStyle = MutableStateFlow(prefs.getInt(PLAYER_STYLE, 0).coerceIn(0, 2))
     val playerStyle: StateFlow<Int> = _playerStyle.asStateFlow()
@@ -348,6 +347,7 @@ class Settings(context: Context) {
     val lightTheme: StateFlow<Boolean> = _lightTheme.asStateFlow()
     fun setLightTheme(on: Boolean) = set(LIGHT_THEME, on, _lightTheme)
 
+    /** PODIUM's lighter glass instead of the full liquid glass. On unless the listener asks for the full effect. */
     private val _simpleGlass = flag(SIMPLE_GLASS, true)
     val simpleGlass: StateFlow<Boolean> = _simpleGlass.asStateFlow()
 
