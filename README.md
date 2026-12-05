@@ -11,7 +11,7 @@ Built around the sound. Unlike anything you've used.
   <a href="https://github.com/zenswiift/Zephyr/releases"><img alt="Zephyr releases" src="https://img.shields.io/badge/Zephyr-Releases-ffffff?style=for-the-badge&labelColor=000000" /></a>
   <a href="https://github.com/zenswiift/Zephyr/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/zenswiift/Zephyr?style=for-the-badge&labelColor=000000&color=ffffff" /></a>
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-ffffff?style=for-the-badge&labelColor=000000" /></a>
-  <img alt="Android 10 or later" src="https://img.shields.io/badge/Android-10%2B-ffffff?style=for-the-badge&labelColor=000000" />
+  <img alt="Android 14 or later" src="https://img.shields.io/badge/Android-10%2B-ffffff?style=for-the-badge&labelColor=000000" />
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@ It plays all of YouTube Music and your own files through an audio path that repo
 2. Download an APK if a Zephyr release is available.
 3. Install it on an Android device and open Zephyr.
 
-The inherited project targets Android 10 or later. Zephyr's release signing and installation notes will be added when its first release is published.
+Zephyr currently requires Android 14 or later (API 34). Zephyr's release signing and installation notes will be added when its first release is published.
 
 ## Zero nonsense
 
@@ -110,7 +110,7 @@ Quality is measured, never claimed. Added sources play open media only: no conte
 
 ## Building
 
-Runs on Android 10 or later, in portrait. To build it you need JDK 17 or later and the Android SDK with API 37, with `local.properties` pointing at the SDK.
+Runs on Android 14 or later, in portrait. To build it you need JDK 17 or later and the Android SDK with API 37, with `local.properties` pointing at the SDK.
 
 ```sh
 ./gradlew :app:installDebug                                          # build and install on a phone
