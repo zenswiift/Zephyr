@@ -294,6 +294,13 @@ fun SettingsScreen() {
         }
         item {
             Section("VI", "Now Playing") {
+                Choice(
+                    title = "Player appearance",
+                    detail = "Choose the compact player finish. Your playback controls and engine remain unchanged.",
+                    options = listOf("Zephyr glass", "Apple-inspired", "Frosted glass", "Midnight luxury", "Minimal", "Artwork focus"),
+                    selected = playerStyle.coerceIn(0, 5),
+                    onSelect = { settings.setPlayerStyle(it) },
+                )
                 Toggle(
                     "Timed lyrics",
                     "Words in time with the song, word by word where a library has them, from the lyrics libraries below. They're asked together and the best answer is kept; asking sends a song's title, artist, album and length, nothing else. Off, the music service's own words are shown.",
