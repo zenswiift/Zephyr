@@ -234,7 +234,7 @@ fun LyricsStage(track: Track, pane: DragState, following: androidx.compose.runti
 
 
 /**
- * Five additional ways to read the same timed words. Every layout follows the current line and
+ * Six additional ways to read the same timed words. Every layout follows the current line and
  * lights words from WordTiming's provider or estimated timestamps; tapping a line seeks the song.
  */
 @Composable
