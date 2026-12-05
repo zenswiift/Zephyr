@@ -125,7 +125,11 @@ fun SongFilm(slot: FilmSlot, playing: Boolean, onGone: () -> Unit, fade: FilmFad
                     val outer = fade.full.toPx()
                     val start = fade.gone.toPx() / outer
                     val span = 1f - start
-                    val rings = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {\n                        ringFade?.at(size.width / 2f, fade.pivotY.toPx(), fade.gone.toPx(), outer)\n                    } else {\n                        null\n                    }) ?: Brush.radialGradient(
+                    val rings = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        ringFade?.at(size.width / 2f, fade.pivotY.toPx(), fade.gone.toPx(), outer)
+                    } else {
+                        null
+                    }) ?: Brush.radialGradient(
                         0f to Color.Transparent,
                         start to Color.Transparent,
                         start + span * 0.25f to Color.Black.copy(alpha = 0.12f),
