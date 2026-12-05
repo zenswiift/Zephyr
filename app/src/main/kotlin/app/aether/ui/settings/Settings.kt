@@ -102,6 +102,8 @@ fun SettingsScreen() {
     val efficient by settings.efficient.collectAsStateWithLifecycle()
     val artwork by settings.artwork.collectAsStateWithLifecycle()
     val simpleGlass by settings.simpleGlass.collectAsStateWithLifecycle()
+    val lock60 by settings.lock60.collectAsStateWithLifecycle()
+    val perfMeter by settings.perfMeter.collectAsStateWithLifecycle()
     val timedLyrics by settings.timedLyrics.collectAsStateWithLifecycle()
     val artistArt by settings.artistArt.collectAsStateWithLifecycle()
     val lyricsStyle by settings.lyricsStyle.collectAsStateWithLifecycle()
@@ -285,6 +287,8 @@ fun SettingsScreen() {
                     selected = if (simpleGlass) 0 else 1,
                     onSelect = { settings.setSimpleGlass(it == 0) },
                 )
+                Toggle("60 FPS lock", "Holds the screen to 60 frames a second. A steady 60 feels smoother than a 90 that stutters, and the phone runs cooler.", lock60) { settings.setLock60(!lock60) }
+                Toggle("Performance meter", "A small box on screen: frames a second, how many came late, and how long the processor and the graphics took on each.", perfMeter) { settings.setPerfMeter(!perfMeter) }
             }
         }
         item {

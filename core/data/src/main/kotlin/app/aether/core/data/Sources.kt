@@ -343,6 +343,14 @@ class Settings(context: Context) {
     private val _simpleGlass = flag(SIMPLE_GLASS, true)
     val simpleGlass: StateFlow<Boolean> = _simpleGlass.asStateFlow()
 
+    /** The screen held to 60 frames a second: a steady 60 is smoother than a 90 that stutters. */
+    private val _lock60 = flag(LOCK_60, false)
+    val lock60: StateFlow<Boolean> = _lock60.asStateFlow()
+
+    /** A small box on screen with the frame rate and where each frame's time goes. Off unless asked for. */
+    private val _perfMeter = flag(PERF_METER, false)
+    val perfMeter: StateFlow<Boolean> = _perfMeter.asStateFlow()
+
     // The cycle used to open on black and white, with the original second; the rest kept their places.
     private val _artwork = MutableStateFlow(prefs.getInt(ARTWORK_CYCLE, prefs.getInt(ARTWORK, 0).let { if (it <= 1) 0 else it }))
     /** The treatment Now Playing opens with (an index into the cycle). */
@@ -437,6 +445,8 @@ class Settings(context: Context) {
     fun setReduceMotion(on: Boolean) = set(REDUCE_MOTION, on, _reduceMotion)
     fun setEfficient(on: Boolean) = set(EFFICIENT, on, _efficient)
     fun setSimpleGlass(on: Boolean) = set(SIMPLE_GLASS, on, _simpleGlass)
+    fun setLock60(on: Boolean) = set(LOCK_60, on, _lock60)
+    fun setPerfMeter(on: Boolean) = set(PERF_METER, on, _perfMeter)
     fun setTimedLyrics(on: Boolean) = set(TIMED_LYRICS, on, _timedLyrics)
     fun setArtistArt(on: Boolean) = set(ARTIST_ART, on, _artistArt)
     fun setArtwork(index: Int) { prefs.edit().putInt(ARTWORK_CYCLE, index).apply(); _artwork.value = index }
@@ -473,6 +483,8 @@ class Settings(context: Context) {
         const val REDUCE_MOTION = "reduce_motion"
         const val EFFICIENT = "efficient"
         const val SIMPLE_GLASS = "simple_glass"
+        const val LOCK_60 = "lock_60"
+        const val PERF_METER = "perf_meter"
         const val TIMED_LYRICS = "timed_lyrics"
         const val ARTIST_ART = "artist_art"
         const val ADDONS = "addons"

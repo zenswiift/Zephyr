@@ -47,6 +47,8 @@ class MainActivity : ComponentActivity() {
         // edge shows them for a moment. The pages keep the room the bars take, so nothing moves under
         // the camera or jumps when they come and go.
         lifecycleScope.launch { container.settings.fullScreen.collect(::applyFullScreen) }
+        lifecycleScope.launch { container.settings.lock60.collect(::applyFrameRate) }
+        lifecycleScope.launch { container.settings.perfMeter.collect(::applyPerfMeter) }
         // Every screen paints its own black from its first frame; the window's black beneath it was
         // one more full screen of paint on every frame. It stays for the splash, then goes.
         window.decorView.post { window.setBackgroundDrawable(null) }
@@ -149,6 +151,100 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         updateCheck?.cancel()
         super.onStop()
+    }
+
+    override fun onDestroy() {
+        stopPerfMeter()
+        super.onDestroy()
+    }
+
+    private var meterView: android.widget.TextView? = null
+    private var meterThread: android.os.HandlerThread? = null
+    private var meterListener: android.view.Window.OnFrameMetricsAvailableListener? = null
+
+    /** The screen held to 60 frames a second, or left to the phone's own choice. */
+    private fun applyFrameRate(lock: Boolean) {
+        val attrs = window.attributes
+        attrs.preferredRefreshRate = if (lock) 60f else 0f
+        window.attributes = attrs
+    }
+
+    private fun stopPerfMeter() {
+        meterListener?.let { window.removeOnFrameMetricsAvailableListener(it) }
+        meterListener = null
+        meterThread?.quitSafely()
+        meterThread = null
+        meterView?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }
+        meterView = null
+    }
+
+    /**
+     * A small box in the corner: frames a second, the share that came later than the screen's refresh
+     * allows, and the average milliseconds a frame took in all, on the app's own thread (ui) and on the
+     * graphics chip (gpu, with the worst frame). Scroll or move things while reading it: a still screen
+     * draws no frames.
+     */
+    private fun applyPerfMeter(on: Boolean) {
+        stopPerfMeter()
+        if (!on) return
+        val dp = resources.displayMetrics.density
+        val view = android.widget.TextView(this).apply {
+            setTextColor(Color.WHITE)
+            setBackgroundColor(0xB0000000.toInt())
+            typeface = android.graphics.Typeface.MONOSPACE
+            textSize = 10f
+            setPadding((8 * dp).toInt(), (4 * dp).toInt(), (8 * dp).toInt(), (4 * dp).toInt())
+            text = "meter"
+        }
+        val place = android.widget.FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.Gravity.TOP or android.view.Gravity.END,
+        )
+        place.topMargin = (48 * dp).toInt()
+        place.rightMargin = (8 * dp).toInt()
+        addContentView(view, place)
+        val thread = android.os.HandlerThread("frame-meter").also { it.start() }
+        var frames = 0
+        var late = 0
+        var total = 0L
+        var ui = 0L
+        var gpu = 0L
+        var gpuMax = 0L
+        var since = System.nanoTime()
+        val listener = android.view.Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
+            val t = metrics.getMetric(android.view.FrameMetrics.TOTAL_DURATION)
+            val g = metrics.getMetric(android.view.FrameMetrics.GPU_DURATION)
+            frames++
+            total += t
+            gpu += g
+            if (g > gpuMax) gpuMax = g
+            ui += metrics.getMetric(android.view.FrameMetrics.INPUT_HANDLING_DURATION) +
+                metrics.getMetric(android.view.FrameMetrics.ANIMATION_DURATION) +
+                metrics.getMetric(android.view.FrameMetrics.LAYOUT_MEASURE_DURATION) +
+                metrics.getMetric(android.view.FrameMetrics.DRAW_DURATION)
+            val hz = display?.refreshRate ?: 60f
+            if (t > 1_000_000_000.0 / hz) late++
+            val now = System.nanoTime()
+            if (now - since >= 1_000_000_000L) {
+                fun ms(sum: Long) = String.format(java.util.Locale.US, "%.1f", sum / frames / 1e6)
+                val worst = String.format(java.util.Locale.US, "%.0f", gpuMax / 1e6)
+                val text = "${hz.toInt()} Hz   $frames fps   late ${late * 100 / frames}%\n" +
+                    "total ${ms(total)}  ui ${ms(ui)}  gpu ${ms(gpu)} (max $worst) ms"
+                view.post { view.text = text }
+                frames = 0
+                late = 0
+                total = 0L
+                ui = 0L
+                gpu = 0L
+                gpuMax = 0L
+                since = now
+            }
+        }
+        window.addOnFrameMetricsAvailableListener(listener, android.os.Handler(thread.looper))
+        meterView = view
+        meterThread = thread
+        meterListener = listener
     }
 
     companion object {
