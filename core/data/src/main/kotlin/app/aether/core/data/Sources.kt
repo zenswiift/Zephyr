@@ -352,6 +352,10 @@ class Settings(context: Context) {
     val perfMeter: StateFlow<Boolean> = _perfMeter.asStateFlow()
 
     // The cycle used to open on black and white, with the original second; the rest kept their places.
+    private val _playerStyle = MutableStateFlow(prefs.getInt(PLAYER_STYLE, 0).coerceIn(0, 5))
+    /** The listener's chosen mini-player finish (0–5); unknown values fall back to the default. */
+    val playerStyle: StateFlow<Int> = _playerStyle.asStateFlow()
+
     private val _artwork = MutableStateFlow(prefs.getInt(ARTWORK_CYCLE, prefs.getInt(ARTWORK, 0).let { if (it <= 1) 0 else it }))
     /** The treatment Now Playing opens with (an index into the cycle). */
     val artwork: StateFlow<Int> = _artwork.asStateFlow()
@@ -449,6 +453,11 @@ class Settings(context: Context) {
     fun setPerfMeter(on: Boolean) = set(PERF_METER, on, _perfMeter)
     fun setTimedLyrics(on: Boolean) = set(TIMED_LYRICS, on, _timedLyrics)
     fun setArtistArt(on: Boolean) = set(ARTIST_ART, on, _artistArt)
+    fun setPlayerStyle(index: Int) {
+        val safe = index.coerceIn(0, 5)
+        prefs.edit().putInt(PLAYER_STYLE, safe).apply()
+        _playerStyle.value = safe
+    }
     fun setArtwork(index: Int) { prefs.edit().putInt(ARTWORK_CYCLE, index).apply(); _artwork.value = index }
     fun setLyricsStyle(index: Int) { prefs.edit().putInt(LYRICS_STYLE, index).apply(); _lyricsStyle.value = index }
     fun setCollectionKept(key: String, on: Boolean) {
@@ -493,7 +502,7 @@ class Settings(context: Context) {
         const val ROMANISE = "romanise"
         const val LATIN_FIRST = "latin_first"
         const val LYRICS_FOLDERS = "lyrics_folders"
-        const val ARTWORK = "artwork_treatment"
+        const val PLAYER_STYLE = "player_style"\n        const val ARTWORK = "artwork_treatment"
         const val ARTWORK_CYCLE = "artwork_cycle"
         const val LYRICS_STYLE = "lyrics_style"
         const val SONG_VIDEO = "song_video"
