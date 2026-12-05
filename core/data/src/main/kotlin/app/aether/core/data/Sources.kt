@@ -340,6 +340,10 @@ class Settings(context: Context) {
     }
 
     /** PODIUM's lighter glass instead of the full liquid glass. On unless the listener asks for the full effect. */
+    /** Now Playing progress: 0 original dial, 1 clean bar, 2 frosted glass bar. */
+    private val _playerStyle = MutableStateFlow(prefs.getInt(PLAYER_STYLE, 0).coerceIn(0, 2))
+    val playerStyle: StateFlow<Int> = _playerStyle.asStateFlow()
+
     private val _simpleGlass = flag(SIMPLE_GLASS, true)
     val simpleGlass: StateFlow<Boolean> = _simpleGlass.asStateFlow()
 
@@ -445,6 +449,7 @@ class Settings(context: Context) {
     fun setReduceMotion(on: Boolean) = set(REDUCE_MOTION, on, _reduceMotion)
     fun setEfficient(on: Boolean) = set(EFFICIENT, on, _efficient)
     fun setSimpleGlass(on: Boolean) = set(SIMPLE_GLASS, on, _simpleGlass)
+    fun setPlayerStyle(style: Int) { val value = style.coerceIn(0, 2); prefs.edit().putInt(PLAYER_STYLE, value).apply(); _playerStyle.value = value }
     fun setLock60(on: Boolean) = set(LOCK_60, on, _lock60)
     fun setPerfMeter(on: Boolean) = set(PERF_METER, on, _perfMeter)
     fun setTimedLyrics(on: Boolean) = set(TIMED_LYRICS, on, _timedLyrics)
@@ -483,6 +488,7 @@ class Settings(context: Context) {
         const val REDUCE_MOTION = "reduce_motion"
         const val EFFICIENT = "efficient"
         const val SIMPLE_GLASS = "simple_glass"
+        const val PLAYER_STYLE = "player_style"
         const val LOCK_60 = "lock_60"
         const val PERF_METER = "perf_meter"
         const val TIMED_LYRICS = "timed_lyrics"
