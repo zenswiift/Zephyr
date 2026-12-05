@@ -306,9 +306,9 @@ fun SettingsScreen() {
                     options = listOf(
                         "Zephyr glass", "Apple-inspired", "Frosted glass", "Midnight luxury",
                         "Minimal", "Artwork focus", "Aurora Glass",
-                        "Porcelain Glass", "Mineral Glass", "Warm Titanium",
+                        "Porcelain Glass", "Mineral Glass", "Warm Titanium", "Liquid Glass Stage",
                     ),
-                    selected = playerStyle.coerceIn(0, 9),
+                    selected = playerStyle.coerceIn(0, 10),
                     onSelect = { settings.setPlayerStyle(it) },
                 )
                 Toggle(
@@ -333,9 +333,9 @@ fun SettingsScreen() {
                 }
                 Choice(
                     title = "How lyrics are drawn",
-                    detail = "Keep Verse, Constellations and Line, or choose six original timed layouts: Karaoke follows each sung word, Cinema centres the current phrase, Editorial stacks verses, Ribbon brings the live line forward, Pulse keeps the current verse in focus, and Margin Notes frames the live phrase as an editorial page.",
-                    options = listOf("Verse", "Constellations", "Line", "Karaoke", "Cinema", "Editorial", "Ribbon", "Pulse", "Margin Notes"),
-                    selected = when (lyricsStyle) { 2 -> 0; 1 -> 2; 0 -> 1; else -> lyricsStyle.coerceIn(3, 8) },
+                    detail = "Keep the three original layouts and six existing timed layouts, or add Living World (lyrics inhabit a responsive visual environment) and Lyric Architecture (words form layered spatial structures).",
+                    options = listOf("Verse", "Constellations", "Line", "Karaoke", "Cinema", "Editorial", "Ribbon", "Pulse", "Margin Notes", "Living World", "Lyric Architecture"),
+                    selected = when (lyricsStyle) { 2 -> 0; 1 -> 2; 0 -> 1; else -> lyricsStyle.coerceIn(3, 10) },
                     onSelect = { settings.setLyricsStyle(when (it) { 0 -> 2; 1 -> 0; 2 -> 1; else -> it }) },
                 )
                 Toggle(
