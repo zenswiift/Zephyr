@@ -90,12 +90,13 @@ fun MiniPlayer(state: PlaybackState, onOpen: () -> Unit, modifier: Modifier = Mo
                                 .background(
                                     Brush.linearGradient(
                                         listOf(
-                                            Color(0xFF102B3A).copy(alpha = 0.94f),
-                                            Color(0xFF18243D).copy(alpha = 0.91f),
-                                            Color(0xFF30203D).copy(alpha = 0.92f),
+                                            Color(0xFF102B3A).copy(alpha = 0.30f),
+                                            Color(0xFF18243D).copy(alpha = 0.26f),
+                                            Color(0xFF30203D).copy(alpha = 0.30f),
                                         ),
                                     ),
                                 )
+                                .liquidGlass(shape, GlassWeight.Control, liquid)
                                 .border(
                                     1.dp,
                                     Brush.linearGradient(listOf(Color(0xFF9DEBFF).copy(alpha = 0.62f), Color.White.copy(alpha = 0.16f), Color(0xFFD9A8FF).copy(alpha = 0.58f))),
