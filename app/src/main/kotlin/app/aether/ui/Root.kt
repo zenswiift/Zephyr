@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aether.Container
+import app.aether.Smoothness
 import app.aether.core.designsystem.boot.LiquidLensBoot
 import app.aether.core.designsystem.component.Haptics
 import app.aether.core.designsystem.component.LocalHaptics
@@ -112,7 +113,8 @@ val LocalArrival = staticCompositionLocalOf { Arrival() }
 fun AetherRoot(container: Container, playBoot: Boolean, systemReducesMotion: Boolean, previewWelcome: Boolean = false) {
     val view = LocalView.current
     val reducePref by container.settings.reduceMotion.collectAsStateWithLifecycle()
-    val reduce = reducePref || systemReducesMotion
+    val smooth by Smoothness.level.collectAsStateWithLifecycle()
+    val reduce = reducePref || systemReducesMotion || smooth >= 2
     val onboarded by container.settings.onboarded.collectAsStateWithLifecycle()
     val simpleGlass by container.settings.simpleGlass.collectAsStateWithLifecycle()
     val lightTheme by container.settings.lightTheme.collectAsStateWithLifecycle()
@@ -166,7 +168,7 @@ fun AetherRoot(container: Container, playBoot: Boolean, systemReducesMotion: Boo
         LocalContainer provides container,
         LocalHaptics provides haptics,
         LocalReduceMotion provides reduce,
-        LocalGlassQuality provides if (simpleGlass) GlassQuality.Simple else GlassQuality.Liquid,
+        LocalGlassQuality provides if (simpleGlass || smooth >= 1) GlassQuality.Simple else GlassQuality.Liquid,
         LocalArrival provides arrival,
     ) {
         // No black of its own: the window is already black (the theme), and a second coat was a whole

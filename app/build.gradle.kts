@@ -27,7 +27,7 @@ android {
         minSdk = 34
         targetSdk = 36
         // major * 1,000,000 + minor * 1,000 + patch, so it only ever rises.
-        versionCode = 1_000
+        versionCode = 1_001
         versionName = "0.1.0"
         // The TV's receiver: AETHER's own (site/cast/, once registered with Google Cast and its id
         // given here as -Paether.castReceiverId=XXXXXXXX or in gradle.properties), or Google's standard

@@ -347,6 +347,10 @@ class Settings(context: Context) {
     private val _lightTheme = flag(LIGHT_THEME, false)
     val lightTheme: StateFlow<Boolean> = _lightTheme.asStateFlow()
 
+    /** If the phone can't keep up, the app softens itself a step at a time (see app.aether.Smoothness). On unless turned off. */
+    private val _autoSmooth = flag(AUTO_SMOOTH, true)
+    val autoSmooth: StateFlow<Boolean> = _autoSmooth.asStateFlow()
+
     private val _lock60 = flag(LOCK_60, false)
     val lock60: StateFlow<Boolean> = _lock60.asStateFlow()
 
@@ -453,6 +457,7 @@ class Settings(context: Context) {
     fun setEfficient(on: Boolean) = set(EFFICIENT, on, _efficient)
     fun setSimpleGlass(on: Boolean) = set(SIMPLE_GLASS, on, _simpleGlass)
     fun setLightTheme(on: Boolean) = set(LIGHT_THEME, on, _lightTheme)
+    fun setAutoSmooth(on: Boolean) = set(AUTO_SMOOTH, on, _autoSmooth)
     fun setLock60(on: Boolean) = set(LOCK_60, on, _lock60)
     fun setPerfMeter(on: Boolean) = set(PERF_METER, on, _perfMeter)
     fun setTimedLyrics(on: Boolean) = set(TIMED_LYRICS, on, _timedLyrics)
@@ -497,6 +502,7 @@ class Settings(context: Context) {
         const val EFFICIENT = "efficient"
         const val SIMPLE_GLASS = "simple_glass"
         const val LIGHT_THEME = "light_theme"
+        const val AUTO_SMOOTH = "auto_smooth"
         const val LOCK_60 = "lock_60"
         const val PERF_METER = "perf_meter"
         const val TIMED_LYRICS = "timed_lyrics"
