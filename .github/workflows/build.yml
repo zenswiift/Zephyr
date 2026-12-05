@@ -58,6 +58,15 @@ jobs:
 
           summary = ["## Android lint findings", "", f"Total: **{len(findings)}**"]
           summary.extend(f"- {level}: {count}" for level, count in sorted(counts.items()))
+          rules_count = collections.Counter(item[1] for item in findings)
+          top = ", ".join(f"{rule}={count}" for rule, count in rules_count.most_common(8))
+          print(f"::notice::Lint total {len(findings)} ({dict(counts)}). Top rules: {top}")
+          shown = 0
+          for level, rule, artifact, line, message in sorted(findings, key=lambda f: {"error": 0, "warning": 1}.get(f[0], 2)):
+              if level in ("error", "warning") and shown < 10:
+                  text = (message.splitlines()[0] if message else "").replace("%", "%25")
+                  print(f"::warning file={artifact},line={line}::{rule}: {text}")
+                  shown += 1
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as output:
               output.write("\n".join(summary) + "\n")
           PY
@@ -68,7 +77,7 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          if [[ -f build.log ]]; then grep -E "^e: |error:|Execution failed|What went wrong" build.log | head -20 || true; fi
+          if [[ -f build.log ]]; then grep -E "^e: |error:|Execution failed|What went wrong" build.log | head -9 | sed 's/%/%25/g' | while IFS= read -r line; do echo "::error::${line}"; done || true; fi
       - name: Show lint report
         if: failure()
         shell: bash
