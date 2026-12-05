@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -64,6 +65,7 @@ fun MiniPlayer(state: PlaybackState, onOpen: () -> Unit, modifier: Modifier = Mo
         3 -> RoundedCornerShape(18.dp)
         4 -> RoundedCornerShape(16.dp)
         5 -> RoundedCornerShape(24.dp)
+        6 -> RoundedCornerShape(26.dp)
         else -> Corners.Pill
     }
     val haptics = LocalHaptics.current
@@ -83,6 +85,22 @@ fun MiniPlayer(state: PlaybackState, onOpen: () -> Unit, modifier: Modifier = Mo
                             3 -> Modifier.clip(shape).background(Color(0xFF090909)).border(1.dp, Color(0xFFC6A66A).copy(alpha = 0.72f), shape)
                             4 -> Modifier.clip(shape).background(Color(0xFF080808).copy(alpha = 0.94f)).border(1.dp, Color.White.copy(alpha = 0.08f), shape)
                             5 -> Modifier.clip(shape).background(Color(0xFF171717).copy(alpha = 0.90f)).border(1.dp, Color.White.copy(alpha = 0.16f), shape)
+                            6 -> Modifier
+                                .clip(shape)
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(
+                                            Color(0xFF102B3A).copy(alpha = 0.94f),
+                                            Color(0xFF18243D).copy(alpha = 0.91f),
+                                            Color(0xFF30203D).copy(alpha = 0.92f),
+                                        ),
+                                    ),
+                                )
+                                .border(
+                                    1.dp,
+                                    Brush.linearGradient(listOf(Color(0xFF9DEBFF).copy(alpha = 0.62f), Color.White.copy(alpha = 0.16f), Color(0xFFD9A8FF).copy(alpha = 0.58f))),
+                                    shape,
+                                )
                             else -> Modifier.liquidGlass(Corners.Pill, GlassWeight.Control, liquid)
                         },
                     )
@@ -122,6 +140,7 @@ fun MiniPlayer(state: PlaybackState, onOpen: () -> Unit, modifier: Modifier = Mo
                 3 -> Color(0xFFC6A66A)
                 4 -> Color(0xFFD6D6D6)
                 5 -> Color(0xFFD7A6FF)
+                6 -> Color(0xFF9DEBFF)
                 else -> Ink.White
             }
             drawLine(progressColor.copy(alpha = 0.92f), Offset(0f, 0f), Offset(size.width * fraction, 0f), 1.dp.toPx())
