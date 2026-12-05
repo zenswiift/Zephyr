@@ -52,6 +52,9 @@ jobs:
           key="$RUNNER_TEMP/zephyr-release.p12"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key"
           test -s "$key"
+          echo "Validating PKCS12 keystore and store password..."
+          keytool -list -storetype PKCS12 -keystore "$key" -storepass "$KEYSTORE_PASSWORD" >/dev/null
+          echo "Keystore container and store password validated."
           {
             echo "AETHER_KEYSTORE_FILE=$key"
             echo "AETHER_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
