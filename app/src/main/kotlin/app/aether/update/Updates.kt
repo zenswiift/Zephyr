@@ -29,7 +29,7 @@ internal sealed interface UpdateState {
 
     data class Verifying(val release: Release) : UpdateState
 
-    /** Downloaded and checked; Android must let AETHER install apps first. */
+    /** Downloaded and checked; Android must let Zephyr install apps first. */
     data class NeedsPermission(val release: Release) : UpdateState
 
     /** Handed to Android's installer, which asks the listener to confirm. */
