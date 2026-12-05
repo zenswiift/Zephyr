@@ -2,6 +2,9 @@ name: Build APK
 on:
   workflow_dispatch:
   push:
+concurrency:
+  group: zephyr-ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,14 +18,70 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - uses: gradle/actions/setup-gradle@v5
       - run: chmod +x gradlew
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+      - name: Run Android lint
+        run: ./gradlew :app:lintDebug --no-daemon --stacktrace
+      - name: Summarize Android lint findings
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import collections
+          import json
+          import os
+          from pathlib import Path
+
+          report = Path("app/build/reports/lint-results-debug.sarif")
+          if not report.exists():
+              print("Android lint SARIF report was not produced.")
+              raise SystemExit(0)
+
+          data = json.loads(report.read_text())
+          findings = []
+          for run in data.get("runs", []):
+              rules = {rule.get("id"): rule for rule in run.get("tool", {}).get("driver", {}).get("rules", [])}
+              for result in run.get("results", []):
+                  rule = rules.get(result.get("ruleId"), {})
+                  level = result.get("level") or rule.get("defaultConfiguration", {}).get("level") or "note"
+                  locations = result.get("locations", [])
+                  physical = locations[0].get("physicalLocation", {}) if locations else {}
+                  artifact = physical.get("artifactLocation", {}).get("uri", "unknown")
+                  region = physical.get("region", {})
+                  line = region.get("startLine", "?")
+                  findings.append((level, result.get("ruleId", "unknown"), artifact, line, result.get("message", {}).get("text", "")))
+
+          counts = collections.Counter(item[0] for item in findings)
+          print(f"Android lint findings: {len(findings)} total; " + ", ".join(f"{key}={value}" for key, value in sorted(counts.items())))
+          for level, rule, artifact, line, message in findings:
+              print(f"{level.upper()} {rule} {artifact}:{line} {message.splitlines()[0] if message else ''}")
+
+          summary = ["## Android lint findings", "", f"Total: **{len(findings)}**"]
+          summary.extend(f"- {level}: {count}" for level, count in sorted(counts.items()))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as output:
+              output.write("\n".join(summary) + "\n")
+          PY
       - name: Build debug APK
         shell: bash
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
-      - name: Show the errors
+        run: set -o pipefail; ./gradlew :app:assembleDebug --no-daemon --stacktrace --warning-mode all 2>&1 | tee build.log
+      - name: Show build errors
         if: failure()
         shell: bash
         run: |
-          grep -E "^e: |error:|Execution failed|What went wrong" build.log | head -9 | sed 's/%/%25/g' | while IFS= read -r line; do echo "::error::${line}"; done
+          if [[ -f build.log ]]; then grep -E "^e: |error:|Execution failed|What went wrong" build.log | head -20 || true; fi
+      - name: Show lint report
+        if: failure()
+        shell: bash
+        run: |
+          report="app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt"
+          if [[ -f "$report" ]]; then cat "$report"; fi
+      - name: Upload lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-reports
+          path: app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: apk

@@ -1,7 +1,7 @@
 // Ported from BitChord (app/src/main/java/com/music/bitchord/widget/MediaWidget.kt, github.com/kushagrasinghx/BitChord,
 // GPL-3.0): its two providers that are one widget, the layout chosen by measured width, drawing off the broadcast's
-// thread within its window, and the words and keys sent before a slow cover. AETHER's face: the cover going out in
-// rings round its keys (WidgetArt), Now Playing's type and keys. AETHER's pace: one worker, the newest ask first,
+// thread within its window, and the words and keys sent before a slow cover. Zephyr's face: the cover going out in
+// rings round its keys (WidgetArt), Now Playing's type and keys. Zephyr's pace: one worker, the newest ask first,
 // the keys alone when only they change, and the next song's picture drawn while this one plays.
 package app.aether.widget
 

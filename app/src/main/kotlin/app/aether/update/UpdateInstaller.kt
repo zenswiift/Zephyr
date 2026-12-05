@@ -1,6 +1,8 @@
 // After PODIUM's update check (app/update, GPL-3.0), the listener's own app; adapted for AETHER.
 package app.aether.update
 
+import androidx.core.net.toUri
+
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -55,7 +57,7 @@ internal class PackageUpdateInstaller(context: Context) : UpdateInstaller {
     override fun allowed(): Boolean = pm.canRequestPackageInstalls()
 
     override fun permissionPage(): Intent =
-        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${app.packageName}"))
+        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${app.packageName}".toUri())
 
     override fun inspect(file: File): ApkCheck {
         val archive = runCatching { pm.getPackageArchiveInfo(file.path, PackageManager.GET_SIGNING_CERTIFICATES) }.getOrNull()

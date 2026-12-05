@@ -969,7 +969,7 @@ private fun Rooms(nav: Navigator, barGlass: LayerBackdrop, enabled: Boolean, mod
         LaunchedEffect(nav.tab, slot) { if (!holding) x.animateTo(nav.tab.ordinal * slot, snap) }
         val at = if (slot > 0f) x.value / slot else 0f
 
-        val lensOn = liquidGlassOn && page != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        val lensOn = liquidGlassOn && page != null
         // The flat capsule under the rooms; with the lens it gives way while the lens is up.
         Box(
             Modifier
@@ -1014,7 +1014,7 @@ private fun Rooms(nav: Navigator, barGlass: LayerBackdrop, enabled: Boolean, mod
                 }
             }
         }
-        if (lensOn && page != null) {
+        if (lensOn) {
             val through = rememberCombinedBackdrop(page, barGlass, row)
             val grow = with(LocalDensity.current) { 9.dp.toPx() }
             val lensUp by remember { derivedStateOf { lift.value > 0.001f } }

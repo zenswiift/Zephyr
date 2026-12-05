@@ -3,6 +3,7 @@
 package app.aether.output
 
 import android.content.Context
+import android.annotation.SuppressLint
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -60,6 +61,8 @@ object LosslessOutput {
     val capable: Boolean get() = _state.value.capable
 
     private var audioManager: AudioManager? = null
+    // init() always supplies applicationContext, so this process-wide tracker cannot retain an Activity.
+    @SuppressLint("StaticFieldLeak")
     private var tracker: BluetoothAudioTracker? = null
 
     private val callback = object : AudioDeviceCallback() {

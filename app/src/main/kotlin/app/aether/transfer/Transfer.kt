@@ -52,15 +52,15 @@ import java.time.LocalDate
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Playlists in and out of AETHER (LastWave's pipeline, BitChord's Spotify page, PODIUM's matching):
+ * Playlists in and out of Zephyr (LastWave's pipeline, BitChord's Spotify page, PODIUM's matching):
  * a file or a public playlist's link read, every song found, and written to the Library so that
  * nothing is ever doubled ([Plan], [Songs], [Origins]); and the listener's playlists written out as
- * AETHER's own file, M3U8 or CSV.
+ * Zephyr backup file, M3U8 or CSV.
  *
  * One import at a time, in the app's own scope and off the main thread: leaving the screen doesn't stop
  * it, and asking again while one runs does nothing. Each playlist is written whole once its songs are
  * found, so one stopped halfway leaves the playlists before it, and importing again finishes the rest
- * without doubling them. Links are asked for as AETHER, never as a browser.
+ * without doubling them. Links are asked for as Zephyr, never as a browser.
  */
 class Transfer(
     private val app: Application,
@@ -282,9 +282,9 @@ class Transfer(
         val scratch = File(app.cacheDir, "import-${System.nanoTime()}.zip")
         return try {
             app.contentResolver.openInputStream(uri)?.use { Imports.read(it, name, scratch) }
-                ?: ImportRead.Failed("AETHER couldn't open that file.")
+                ?: ImportRead.Failed("Zephyr couldn't open that file.")
         } catch (e: Exception) {
-            ImportRead.Failed("AETHER couldn't open that file.")
+            ImportRead.Failed("Zephyr couldn't open that file.")
         } finally {
             scratch.delete()
         }
@@ -299,7 +299,7 @@ class Transfer(
     private suspend fun readLink(text: String): ImportRead {
         var input = text.trim()
         if (SpotifyLink.isShortLink(input)) {
-            val page = fetch(input) as? Page.Ok ?: return ImportRead.Failed("AETHER couldn't reach Spotify.")
+            val page = fetch(input) as? Page.Ok ?: return ImportRead.Failed("Zephyr couldn't reach Spotify.")
             // Followed to the playlist, or to a page that names it inside.
             input = if (SpotifyLink.playlistId(page.at) != null) page.at
             else NAMED_PLAYLIST.find(page.html)?.value?.let { "https://$it" } ?: page.at
@@ -308,14 +308,14 @@ class Transfer(
             return when (val page = fetch(SpotifyLink.embedUrl(id))) {
                 is Page.Ok -> SpotifyLink.read(page.html, id)
                 Page.Missing -> ImportRead.Failed("Spotify has no public playlist at that link. A private one can come in Spotify's data download.")
-                Page.Unreachable -> ImportRead.Failed("AETHER couldn't reach Spotify.")
+                Page.Unreachable -> ImportRead.Failed("Zephyr couldn't reach Spotify.")
             }
         }
         AppleMusicLink.playlistId(input)?.let { id ->
             return when (val page = fetch(input)) {
                 is Page.Ok -> AppleMusicLink.read(page.html, id)
                 Page.Missing -> ImportRead.Failed("Apple Music has no public playlist at that link.")
-                Page.Unreachable -> ImportRead.Failed("AETHER couldn't reach Apple Music.")
+                Page.Unreachable -> ImportRead.Failed("Zephyr couldn't reach Apple Music.")
             }
         }
         return ImportRead.Failed(
@@ -334,7 +334,7 @@ class Transfer(
         data object Unreachable : Page
     }
 
-    /** A public page, asked for as AETHER, read to at most [MAX_PAGE_BYTES]. */
+    /** A public page, asked for as Zephyr, read to at most [MAX_PAGE_BYTES]. */
     private suspend fun fetch(url: String): Page = withContext(Dispatchers.IO) {
         try {
             val request = Request.Builder().url(url).header("User-Agent", UserAgent).header("Accept", "text/html,application/xhtml+xml").build()
@@ -369,7 +369,7 @@ class Transfer(
     // --- Writing out -----------------------------------------------------------------------------
 
     enum class Format(val label: String, val detail: String, val mime: String, val extension: String) {
-        AETHER("AETHER file", "Every song whole, for AETHER on this phone or another. Imported again, it adds only what's missing.", "application/json", "json"),
+        AETHER("Zephyr backup", "Every song whole, for Zephyr on this phone or another. Imported again, it adds only what's missing.", "application/json", "json"),
         M3U("M3U playlist", "For other players: each song by name, with its YouTube Music link.", "application/vnd.apple.mpegurl", "m3u8"),
         CSV("Spreadsheet", "A CSV of titles, artists, albums, lengths and links.", "text/csv", "csv"),
     }
@@ -377,7 +377,7 @@ class Transfer(
     /** What a playlist's file is called when it's written: its name, the date for all of them. */
     fun fileName(title: String, format: Format): String = "${title.replace(UNSAFE, " ").trim().ifEmpty { "Playlist" }}.${format.extension}"
 
-    fun allFileName(): String = "AETHER playlists ${LocalDate.now()}.json"
+    fun allFileName(): String = "Zephyr playlists ${LocalDate.now()}.json"
 
     /** One playlist written to [uri] as [format]. */
     suspend fun export(playlistId: Long, format: Format, uri: Uri): Boolean = withContext(Dispatchers.IO) {
@@ -391,7 +391,7 @@ class Transfer(
         writeText(uri, text)
     }
 
-    /** Every playlist, with the liked songs, written to [uri] as one AETHER file. Returns how many playlists, or null. */
+    /** Every playlist, with the liked songs, written to [uri] as one Zephyr backup file. Returns how many playlists, or null. */
     suspend fun exportAll(uri: Uri): Int? = withContext(Dispatchers.IO) {
         val playlists = library.playlists.first()
         val outs = playlists.map { p -> out(p.id, p.title, p.description, p.folderId, library.entries(p.id).first().map { it.track }) }

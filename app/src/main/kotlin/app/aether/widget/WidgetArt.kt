@@ -6,6 +6,7 @@ package app.aether.widget
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.core.graphics.createBitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
@@ -57,7 +58,7 @@ internal object WidgetArt {
         val w = size.widthPx
         val h = size.heightPx
         val cover = url?.let { load(context, it, size.coverPx) }
-        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         canvas.drawColor(Color.BLACK)
         val place = Rect(0, 0, size.coverPx, if (size.wide) h else h)
@@ -119,7 +120,7 @@ internal object WidgetArt {
     /** The same picture with its corners rounded off, through a shader, so the arcs are smooth. */
     private fun Bitmap.withRoundedCorners(radiusPx: Float): Bitmap {
         if (radiusPx <= 0f) return this
-        val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(width, height, Bitmap.Config.ARGB_8888)
         Canvas(out).drawRoundRect(
             RectF(0f, 0f, width.toFloat(), height.toFloat()),
             radiusPx,

@@ -1,4 +1,4 @@
-// After PODIUM's update check (app/update, GPL-3.0), the listener's own app; adapted for AETHER.
+// After PODIUM's update check (app/update, GPL-3.0), the listener's own app; adapted for Zephyr.
 package app.aether.update
 
 import kotlinx.serialization.json.Json
@@ -9,7 +9,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
 
-/** A version as AETHER names its releases: "1.0.0", tagged `v1.0.0`. */
+/** A version as Zephyr names its releases: "1.0.0", tagged `v1.0.0`. */
 internal data class Version(val parts: List<Int>, val text: String) : Comparable<Version> {
     override fun compareTo(other: Version): Int {
         for (i in 0 until maxOf(parts.size, other.parts.size)) {
@@ -56,8 +56,9 @@ internal object Releases {
         val page = o.str("html_url")?.takeIf { it.startsWith("https://github.com/") } ?: return null
         val assets = (o["assets"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
             .filter { it.str("name")?.endsWith(".apk", ignoreCase = true) == true }
-        // The release's app is named for AETHER (`AETHER.v1.apk`, docs/releasing.md); any one APK otherwise.
-        val asset = assets.firstOrNull { it.str("name")?.startsWith("AETHER", ignoreCase = true) == true } ?: assets.singleOrNull()
+        // Prefer a Zephyr-named APK; if there's exactly one APK, accept that as the release asset.
+        val apks = assets.filter { it.str("name")?.endsWith(".apk", ignoreCase = true) == true }
+        val asset = apks.firstOrNull { it.str("name")?.startsWith("Zephyr", ignoreCase = true) == true } ?: apks.singleOrNull()
         val apk = asset?.let { a ->
             val url = a.str("browser_download_url")?.takeIf { it.startsWith("https://github.com/") } ?: return@let null
             ReleaseApk(
@@ -77,13 +78,13 @@ internal object Releases {
 
 /**
  * A release's notes in short, for the update sheet: the one-line summary the notes open with
- * (`**AETHER 1.1** adds …`), then the headline of each change, what's new first, at most [max].
+ * (`**Zephyr 1.1** adds …`), then the headline of each change, what's new first, at most [max].
  * Markdown is taken out (bold, code, links); nothing is shown that the notes don't say.
  */
 internal object ReleaseNotes {
     fun short(notes: String, max: Int = 5): List<String> {
         val paragraphs = notes.replace("\r", "").split(Regex("\n\\s*\n")).map { p -> p.lines().joinToString(" ") { it.trim() }.trim() }
-        val summary = paragraphs.firstOrNull { it.startsWith("**AETHER", ignoreCase = true) }?.let(::plain)?.takeIf { it.isNotBlank() }
+        val summary = paragraphs.firstOrNull { it.startsWith("**Zephyr", ignoreCase = true) }?.let(::plain)?.takeIf { it.isNotBlank() }
         val sections = LinkedHashMap<String, MutableList<String>>()
         var section = ""
         var bullet: StringBuilder? = null

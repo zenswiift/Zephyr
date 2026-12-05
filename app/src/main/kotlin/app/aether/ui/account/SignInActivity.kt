@@ -1,5 +1,7 @@
 package app.aether.ui.account
 
+import androidx.core.net.toUri
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -43,8 +45,8 @@ import app.aether.core.designsystem.theme.Type
 import app.aether.ytmusic.WebSession
 
 /**
- * Signing in to YouTube Music on Google's own page (after PODIUM's). AETHER never sees or keeps the
- * password: the page is Google's, and two-step checks work as in a browser. What AETHER keeps is the
+ * Signing in to YouTube Music on Google's own page (after PODIUM's). Zephyr never sees or keeps the
+ * password: the page is Google's, and two-step checks work as in a browser. What Zephyr keeps is the
  * session the page leaves behind, sealed with the phone's Keystore ([app.aether.core.data.Account]).
  *
  * The web view is shut tight: https only, only Google's and YouTube's own hosts (regional Google
@@ -68,7 +70,7 @@ class SignInActivity : ComponentActivity() {
                     GlassPill("Cancel", onClick = { finish() }, small = true)
                 }
                 Txt(
-                    "You sign in on Google's own page. AETHER never sees your password; it keeps only the session, sealed on this phone.",
+                    "You sign in on Google's own page. Zephyr never sees your password; it keeps only the session, sealed on this phone.",
                     Type.Meta,
                     color = Ink.Grey,
                     modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 10.dp),
@@ -86,7 +88,7 @@ class SignInActivity : ComponentActivity() {
         }
     }
 
-    // Google's sign-in page needs JavaScript; nothing of AETHER's is exposed to it.
+    // Google's sign-in page needs JavaScript; nothing of Zephyr's is exposed to it.
     @SuppressLint("SetJavaScriptEnabled")
     private fun page(context: Context): WebView = WebView(context).apply {
         val view = this
@@ -129,7 +131,7 @@ class SignInActivity : ComponentActivity() {
     /** Back on YouTube Music with a session: keep it, sealed, and close. */
     private fun look(url: String) {
         if (checking) return
-        val host = Uri.parse(url).host ?: return
+        val host = url.toUri().host ?: return
         if (host != "music.youtube.com") return
         val header = CookieManager.getInstance().getCookie(ORIGIN) ?: return
         if (WebSession.parse(header) == null) return

@@ -1,5 +1,6 @@
 package app.aether
 
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings as SystemSettings
 import androidx.activity.ComponentActivity
@@ -194,7 +195,7 @@ class MainActivity : ComponentActivity() {
             typeface = android.graphics.Typeface.MONOSPACE
             textSize = 10f
             setPadding((8 * dp).toInt(), (4 * dp).toInt(), (8 * dp).toInt(), (4 * dp).toInt())
-            text = "meter"
+            text = getString(R.string.perf_meter_label)
         }
         val place = android.widget.FrameLayout.LayoutParams(
             android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -214,7 +215,11 @@ class MainActivity : ComponentActivity() {
         var since = System.nanoTime()
         val listener = android.view.Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
             val t = metrics.getMetric(android.view.FrameMetrics.TOTAL_DURATION)
-            val g = metrics.getMetric(android.view.FrameMetrics.GPU_DURATION)
+            val g = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                metrics.getMetric(android.view.FrameMetrics.GPU_DURATION)
+            } else {
+                0L
+            }
             frames++
             total += t
             gpu += g
@@ -223,7 +228,8 @@ class MainActivity : ComponentActivity() {
                 metrics.getMetric(android.view.FrameMetrics.ANIMATION_DURATION) +
                 metrics.getMetric(android.view.FrameMetrics.LAYOUT_MEASURE_DURATION) +
                 metrics.getMetric(android.view.FrameMetrics.DRAW_DURATION)
-            val hz = display?.refreshRate ?: 60f
+            @Suppress("DEPRECATION")
+            val hz = windowManager.defaultDisplay?.refreshRate ?: 60f
             if (t > 1_000_000_000.0 / hz) late++
             val now = System.nanoTime()
             if (now - since >= 1_000_000_000L) {

@@ -1,5 +1,7 @@
 package app.aether
 
+import androidx.core.net.toUri
+
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -73,7 +75,7 @@ class LocalLyrics(private val context: Context, private val local: LocalSource, 
         val fresh = index?.takeIf { folders == indexedFolders && System.currentTimeMillis() - indexedAt < INDEX_FOR_MS }
         if (fresh != null) return@withLock fresh
         val out = HashMap<String, Uri>()
-        folders.forEach { tree -> runCatching { walk(Uri.parse(tree), out) } }
+        folders.forEach { tree -> runCatching { walk(tree.toUri(), out) } }
         index = out
         indexedFolders = folders
         indexedAt = System.currentTimeMillis()

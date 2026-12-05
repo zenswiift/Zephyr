@@ -203,6 +203,15 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
     val position = container.playback.position.collectAsStateWithLifecycle()
     val dialPosition = remember(position) { HeldWhile(position) { player.visible } }
     val treatmentIndex by container.settings.artwork.collectAsStateWithLifecycle()
+    val playerStyle by container.settings.playerStyle.collectAsStateWithLifecycle()
+    val dialAccent = when (playerStyle) {
+        1 -> Color(0xFFA9C7FF)
+        2 -> Color(0xFFB8E8FF)
+        3 -> Color(0xFFC6A66A)
+        4 -> Color(0xFFD6D6D6)
+        5 -> Color(0xFFD7A6FF)
+        else -> Ink.Signal
+    }
     val treatment = ArtTreatment.Cycle[treatmentIndex.mod(ArtTreatment.Cycle.size)]
     // The words laid across the cover (its tattoo): the listener can have the cover alone.
     val coverWords by container.settings.coverWords.collectAsStateWithLifecycle()
@@ -287,6 +296,20 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
             hideContent = hidden,
             content = {
                 Box(Modifier.fillMaxSize().graphicsLayer { alpha = grown(Growth::ground) }.background(Color.Black))
+                // Each player appearance carries its own restrained light through the full player,
+                // behind the artwork and controls; playback and cover treatment remain untouched.
+                val styleGlow = when (playerStyle) {
+                    1 -> Color(0xFF789BCB)
+                    2 -> Color(0xFF9BDDF5)
+                    3 -> Color(0xFFC6A66A)
+                    4 -> Color(0xFFB8B8B8)
+                    5 -> Color(0xFFB58AE8)
+                    else -> Color.Transparent
+                }
+                if (playerStyle != 0) Box(
+                    Modifier.fillMaxSize().graphicsLayer { alpha = grown(Growth::ground) * 0.16f }
+                        .background(Brush.verticalGradient(listOf(styleGlow, Color.Transparent, styleGlow.copy(alpha = 0.35f)))),
+                )
                 // The cover's light, far behind everything: BitChord's mesh of its colours (Apple Music's
                 // backdrop) across the top, orbiting while the song plays, going out round the dial in the
                 // film's own rings.
@@ -472,6 +495,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                     onScrubbing = { scrubbing = it },
                     running = !lyricsUp && shown,
                     window = { automixWindow.value?.let { it.start to it.end } },
+                    handColor = dialAccent,
                     modifier = Modifier.at(stage.dial),
                 )
                 // Over the dial, so its keys always take the touch where the two meet.
@@ -584,7 +608,7 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp) {
 }
 
 /**
- * The song's name as every name in AETHER is set (the grotesk's capitals, as on Listen and in the
+ * The song's name as every name in Zephyr is set (the grotesk's capitals, as on Listen and in the
  * mini player), on one line; what qualifies it ("From GTA VI: Original Score", "feat. King
  * Princess") in the serif, small and grey, beneath; who made it (a way to them); and what the
  * decoder measured. A line too long for the screen drifts slowly sideways, fading at its edges.
@@ -704,6 +728,16 @@ private fun RingControls(
     pullUp: Modifier,
 ) {
     val actions = LocalActions.current
+    val playerStyle = LocalContainer.current.settings.playerStyle.collectAsStateWithLifecycle().value
+    // Keep the Now Playing controls in step with the selected mini-player finish.
+    val accent = when (playerStyle) {
+        1 -> Color(0xFFA9C7FF) // Apple-inspired cool silver-blue
+        2 -> Color(0xFFB8E8FF) // frosted ice
+        3 -> Color(0xFFC6A66A) // midnight luxury gold
+        4 -> Color(0xFFD6D6D6) // minimal silver
+        5 -> Color(0xFFD7A6FF) // artwork focus lilac
+        else -> Ink.White
+    }
     val playing = state.isPlaying || state.status == PlaybackStatus.BUFFERING || state.status == PlaybackStatus.LOADING
     val keys = listOf(
         RingKey(Glyph.Shuffle, if (state.shuffle) "Shuffle on" else "Shuffle off", on = state.shuffle) { actions.playback.setShuffle(!state.shuffle) },
@@ -740,24 +774,24 @@ private fun RingControls(
                     arcTo(Rect(c, ri), -a1 * 180f / PI.toFloat(), -(a0 - a1) * 180f / PI.toFloat(), forceMoveTo = false)
                     close()
                 }
-                drawPath(segment, Ink.White.copy(alpha = 0.06f))
-                drawArc(Ink.White.copy(alpha = 0.5f), -a0 * 180f / PI.toFloat(), (a0 - a1) * 180f / PI.toFloat(), false, Offset(c.x - ro, c.y - ro), Size(ro * 2, ro * 2), style = Stroke(1.4.dp.toPx()))
+                drawPath(segment, accent.copy(alpha = 0.06f))
+                drawArc(accent.copy(alpha = 0.5f), -a0 * 180f / PI.toFloat(), (a0 - a1) * 180f / PI.toFloat(), false, Offset(c.x - ro, c.y - ro), Size(ro * 2, ro * 2), style = Stroke(1.4.dp.toPx()))
             }
-            drawArc(Ink.White.copy(alpha = 0.16f), startDeg, sweepDeg, false, Offset(c.x - ro, c.y - ro), Size(ro * 2, ro * 2), style = Stroke(0.8.dp.toPx()))
-            drawArc(Ink.White.copy(alpha = 0.11f), startDeg, sweepDeg, false, Offset(c.x - ri, c.y - ri), Size(ri * 2, ri * 2), style = Stroke(0.8.dp.toPx()))
+            drawArc(accent.copy(alpha = 0.16f), startDeg, sweepDeg, false, Offset(c.x - ro, c.y - ro), Size(ro * 2, ro * 2), style = Stroke(0.8.dp.toPx()))
+            drawArc(accent.copy(alpha = 0.11f), startDeg, sweepDeg, false, Offset(c.x - ri, c.y - ri), Size(ri * 2, ri * 2), style = Stroke(0.8.dp.toPx()))
             // A hairline between each key, and at either end, like the dial's marks.
             for (b in 0..keys.size) {
                 val a = PI.toFloat() - reach - b * slot
                 val dir = Offset(cos(a), -sin(a))
                 val end = b == 0 || b == keys.size
                 val inset = if (end) 0f else 7.dp.toPx()
-                drawLine(Ink.White.copy(alpha = if (end) 0.24f else 0.17f), c + dir * (ri + inset), c + dir * (ro - inset), strokeWidth = 0.8.dp.toPx())
+                drawLine(accent.copy(alpha = if (end) 0.24f else 0.17f), c + dir * (ri + inset), c + dir * (ro - inset), strokeWidth = 0.8.dp.toPx())
             }
             // A point of light under each key that's on.
             keys.forEachIndexed { i, k ->
                 if (k.on) {
                     val a = angleOf(i)
-                    drawCircle(Ink.White, radius = 1.6.dp.toPx(), center = c + Offset(cos(a), -sin(a)) * (ri + 7.dp.toPx()))
+                    drawCircle(accent, radius = 1.6.dp.toPx(), center = c + Offset(cos(a), -sin(a)) * (ri + 7.dp.toPx()))
                 }
             }
         }
@@ -781,9 +815,9 @@ private fun RingControls(
                     k.glyph,
                     size = if (k.primary) 24.dp else 19.dp,
                     color = when {
-                        k.primary || k.on -> Ink.White
+                        k.primary || k.on -> accent
                         k.dim -> Ink.Dim
-                        else -> Ink.White.copy(alpha = 0.78f)
+                        else -> accent.copy(alpha = 0.78f)
                     },
                 )
             }
@@ -793,7 +827,7 @@ private fun RingControls(
 
 /**
  * The format the decoder measured, never what a source claimed, as Now Playing says it (and a TV
- * showing AETHER, which is sent the same words). Nothing when unknown.
+ * showing Zephyr, which is sent the same words). Nothing when unknown.
  */
 internal fun quality(heard: HeardFormat?): String? {
     heard ?: return null

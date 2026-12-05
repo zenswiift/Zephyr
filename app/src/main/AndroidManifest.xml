@@ -5,7 +5,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <!-- AETHER's own updates: a release downloaded from GitHub, checked, then handed to Android's
+    <!-- Zephyr's own updates: a release downloaded from GitHub, checked, then handed to Android's
          installer, which asks the listener to confirm. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Nearby devices, asked for only when an addon wants a lossless output: Android names the codec
@@ -22,9 +22,9 @@
         android:icon="@mipmap/ic_launcher"
         android:label="Zephyr"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Aether">
+        android:theme="@style/Theme.Zephyr">
 
-        <!-- Casting to a TV: the Cast framework reads how AETHER casts from here (app.aether.cast.CastOptions). -->
+        <!-- Casting to a TV: the Cast framework reads how Zephyr casts from here (app.aether.cast.CastOptions). -->
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
             android:value="app.aether.cast.CastOptions" />
@@ -82,7 +82,7 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_wide_info" />
         </receiver>
-        <!-- The widgets' keys. Reached only by AETHER's own PendingIntents. -->
+        <!-- The widgets' keys. Reached only by Zephyr's own PendingIntents. -->
         <receiver
             android:name=".widget.WidgetActions"
             android:exported="false" />

@@ -118,7 +118,7 @@ fun AetherRoot(container: Container, playBoot: Boolean, systemReducesMotion: Boo
     val scope = rememberCoroutineScope()
     val arrival = remember { Arrival().apply { if (playBoot) cornerAlpha = 0f } }
     // Previewing (debug builds), the welcome is shown as if for the first time and nothing is saved.
-    val welcomed = container.settings.onboarded.value && !previewWelcome
+    val welcomed = onboarded && !previewWelcome
     var stage by remember { mutableStateOf(if (playBoot) Stage.Boot else if (welcomed) Stage.App else Stage.Welcome) }
     var filmShown by remember { mutableStateOf(playBoot) }
     var rising by remember { mutableStateOf(false) }
@@ -209,8 +209,8 @@ fun AetherRoot(container: Container, playBoot: Boolean, systemReducesMotion: Boo
 /**
  * The film becoming the corner capsule, in two movements. First the screen draws in around the
  * wordmark, as the Dynamic Island takes something in, until the film is a capsule of black holding
- * AETHER with the rooms showing all round it. Then the capsule travels to the corner, narrowing to
- * the capsule's size and settling with a little give; on the way AETHER gives way to the cross of
+ * Zephyr with the rooms showing all round it. Then the capsule travels to the corner, narrowing to
+ * the capsule's size and settling with a little give; on the way Zephyr gives way to the cross of
  * light and the day, and the black to glass, until it is the capsule, which takes over.
  */
 @Composable

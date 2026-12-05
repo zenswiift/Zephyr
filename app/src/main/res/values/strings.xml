@@ -13,4 +13,5 @@
     <!-- Stand-ins for the picker's preview, before a song is drawn in. -->
     <string name="widget_preview_title">Zephyr</string>
     <string name="widget_preview_artist">Now Playing</string>
+    <string name="perf_meter_label">Performance meter</string>
 </resources>

@@ -24,7 +24,7 @@ android {
     compileSdk = 37
     defaultConfig {
         applicationId = "app.aether"
-        minSdk = 34
+        minSdk = 29
         targetSdk = 36
         // major * 1,000,000 + minor * 1,000 + patch, so it only ever rises.
         versionCode = 3_001_000
