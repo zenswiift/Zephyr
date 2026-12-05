@@ -194,7 +194,7 @@ class MainActivity : ComponentActivity() {
             typeface = android.graphics.Typeface.MONOSPACE
             textSize = 10f
             setPadding((8 * dp).toInt(), (4 * dp).toInt(), (8 * dp).toInt(), (4 * dp).toInt())
-            text = "meter"
+            text = getString(R.string.perf_meter_label)
         }
         val place = android.widget.FrameLayout.LayoutParams(
             android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
