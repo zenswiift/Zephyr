@@ -26,6 +26,7 @@ The tag-triggered release workflow needs these repository Actions secrets:
 - `ZEPHYR_KEYSTORE_PASSWORD`: keystore password.
 - `ZEPHYR_KEY_ALIAS`: signing key alias.
 - `ZEPHYR_KEY_PASSWORD`: key password.
+- `ZEPHYR_CERT_SHA256`: expected signing-certificate SHA-256 fingerprint (hex, colons optional).
 
 Add them under **Settings → Secrets and variables → Actions**. Encode the existing keystore
 locally (for example, `base64 -w 0 path/to/keystore.p12` on Linux); never paste the keystore,
