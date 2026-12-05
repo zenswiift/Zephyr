@@ -47,7 +47,7 @@ Zephyr currently requires Android 14 or later (API 34). Zephyr's release signing
 ## Zero nonsense
 
 - **No ads, no tracking, no analytics.** Not one telemetry or crash-reporting SDK.
-- **No account and no server of ours.** Your likes, playlists, history and statistics live on your phone.
+- **No Zephyr account or backend.** Your likes, playlists, history and statistics live on your phone; YouTube Music sign-in, if used, goes through Google's service.
 - **No paywalls, no upsells, no nagging.** Everything is there from the first launch.
 - **No claim it can't prove.** "Lossless", "Hi-Res" and "Bit-perfect" appear only when the decoder measured it or the path was verified. Switch on a tuning and "Bit-perfect" takes itself away.
 - **No dead ends.** No placeholder content and no button without an action. If a source can't do something, the app says so.
