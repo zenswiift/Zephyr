@@ -220,6 +220,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
     val coverWords by container.settings.coverWords.collectAsStateWithLifecycle()
     // The cover's light behind it, or black with the cover's faint glow, as it was.
     val coverLight by container.settings.coverLight.collectAsStateWithLifecycle()
+    val fullScreenDesign by container.settings.fullScreenDesign.collectAsStateWithLifecycle()
     val queueSheet = rememberDragState()
     // Where the music plays: this phone, or a TV on its Wi-Fi (the cast key, beside the video's).
     val castSheet = rememberDragState()
@@ -267,7 +268,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val top = insets.calculateTopPadding()
         val bottom = insets.calculateBottomPadding()
-        val stage = remember(maxWidth, maxHeight, top, bottom, playerStyle) { Stage(maxWidth, maxHeight, top, bottom, playerStyle) }
+        val stage = remember(maxWidth, maxHeight, top, bottom, playerStyle, fullScreenDesign) { Stage(maxWidth, maxHeight, top, bottom, playerStyle, fullScreenDesign) }
         val screen = with(LocalDensity.current) { maxHeight.toPx() }
         SideEffect { lyricsPane.travelPx = screen }
         // While the words' page follows the song, a pull down anywhere on it takes the lyrics away;
@@ -301,7 +302,10 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                 Box(Modifier.fillMaxSize().graphicsLayer { alpha = grown(Growth::ground) }.background(Color.Black))
                 // Each player appearance carries its own restrained light through the full player,
                 // behind the artwork and controls; playback and cover treatment remain untouched.
-                val styleGlow = when (playerStyle) {
+                val styleGlow = when {
+                    fullScreenDesign == 2 -> Color(0xFF38B8B2)
+                    fullScreenDesign == 1 -> Color(0xFF8B9CFF)
+                    else -> when (playerStyle) {
                     1 -> Color(0xFF789BCB)
                     2 -> Color(0xFF9BDDF5)
                     3 -> Color(0xFFC6A66A)
@@ -309,10 +313,11 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                     5 -> Color(0xFFB58AE8)
                     6 -> Color(0xFF36BFE5)
                     else -> Color.Transparent
+                    }
                 }
-                if (playerStyle != 0) Box(
+                if (playerStyle != 0 || fullScreenDesign != 0) Box(
                     Modifier.fillMaxSize().graphicsLayer { alpha = grown(Growth::ground) * 0.16f }
-                        .background(Brush.verticalGradient(listOf(styleGlow, Color.Transparent, styleGlow.copy(alpha = 0.35f)))),
+                        .background(Brush.verticalGradient(listOf(styleGlow, Color.Transparent, styleGlow.copy(alpha = if (fullScreenDesign == 2) 0.55f else 0.35f)))),
                 )
                 // The cover's light, far behind everything: BitChord's mesh of its colours (Apple Music's
                 // backdrop) across the top, orbiting while the song plays, going out round the dial in the
@@ -384,7 +389,16 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Top,
                 ) {
-                    Txt("Now playing", Type.Label, upper = true, modifier = Modifier.padding(top = 18.dp))
+                    Txt(
+                        when (fullScreenDesign) {
+                            1 -> "Now playing"
+                            2 -> "Discovered"
+                            else -> "Now playing"
+                        },
+                        Type.Label,
+                        upper = true,
+                        modifier = Modifier.padding(top = 18.dp),
+                    )
                     // On a TV, where it's playing says more than its place in the queue.
                     val on = cast.connectedName
                     if (on != null) Txt("On $on", Type.Meta, color = Ink.Grey, maxLines = 1)
@@ -570,7 +584,7 @@ private fun Modifier.at(spot: Spot): Modifier = this.offset(spot.x, spot.y).size
  * refracts, and the glass) are laid out from it, so they always agree. From the foot up: the dial,
  * the capsule, the song; the print takes what's left, at 4:5.
  */
-private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int) {
+private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int, private val design: Int) {
     private val edge = Space.edge
     val close = Spot(edge, top + 6.dp, 44.dp, 44.dp)
     val film = Spot(w - edge - 44.dp, top + 6.dp, 44.dp, 44.dp)
@@ -633,36 +647,51 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int) {
         val areaH = (song.y - 8.dp - areaTop).coerceAtLeast(120.dp)
         // Seven genuinely different artwork compositions, all measured against the available
         // space so the controls keep their clear touch targets on short and tall phones.
-        val aspect = when (style.coerceIn(0, 6)) {
-            1 -> 0.94f  // near-square, left anchored
-            2 -> 0.72f  // tall portrait, right anchored
-            3 -> 1.08f  // wide editorial frame
-            4 -> 0.82f  // quiet, smaller portrait
-            5 -> 0.76f  // large artwork-led portrait
-            6 -> 0.86f  // Aurora's lifted portrait
-            else -> 0.80f
+        val aspect = when (design) {
+            1 -> 0.96f // Artwork Flow: expansive, almost-square cover
+            2 -> 0.78f // Discovery Flow: taller editorial artwork
+            else -> when (style.coerceIn(0, 6)) {
+                1 -> 0.94f  // near-square, left anchored
+                2 -> 0.72f  // tall portrait, right anchored
+                3 -> 1.08f  // wide editorial frame
+                4 -> 0.82f  // quiet, smaller portrait
+                5 -> 0.76f  // large artwork-led portrait
+                6 -> 0.86f  // Aurora's lifted portrait
+                else -> 0.80f
+            }
         }
-        val widthFactor = when (style.coerceIn(0, 6)) {
-            1 -> 0.88f
-            2 -> 0.74f
-            3 -> 0.96f
-            4 -> 0.66f
-            5 -> 0.98f
-            6 -> 0.84f
-            else -> 1f
+        val widthFactor = when (design) {
+            1 -> 1f
+            2 -> 0.88f
+            else -> when (style.coerceIn(0, 6)) {
+                1 -> 0.88f
+                2 -> 0.74f
+                3 -> 0.96f
+                4 -> 0.66f
+                5 -> 0.98f
+                6 -> 0.84f
+                else -> 1f
+            }
         }
         val pw = minOf((w - 60.dp) * widthFactor, areaH * aspect)
         val ph = pw / aspect
-        val x = when (style.coerceIn(0, 6)) {
-            1 -> edge + 6.dp
-            2 -> w - edge - 6.dp - pw
-            else -> (w - pw) / 2
+        val x = when (design) {
+            2 -> edge + (w - edge * 2 - pw) * 0.12f
+            else -> when (style.coerceIn(0, 6)) {
+                1 -> edge + 6.dp
+                2 -> w - edge - 6.dp - pw
+                else -> (w - pw) / 2
+            }
         }
-        val y = when (style.coerceIn(0, 6)) {
-            4 -> areaTop + areaH - ph
-            5 -> areaTop
-            6 -> areaTop + (areaH - ph) * 0.62f
-            else -> areaTop + (areaH - ph) / 2
+        val y = when (design) {
+            1 -> areaTop + (areaH - ph) * 0.46f
+            2 -> areaTop + (areaH - ph) * 0.34f
+            else -> when (style.coerceIn(0, 6)) {
+                4 -> areaTop + areaH - ph
+                5 -> areaTop
+                6 -> areaTop + (areaH - ph) * 0.62f
+                else -> areaTop + (areaH - ph) / 2
+            }
         }
         print = Spot(x, y, pw, ph)
         screen = Spot(0.dp, print.y, w, ph)
