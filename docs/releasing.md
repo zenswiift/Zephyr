@@ -36,9 +36,6 @@ commits, or workflow logs. The workflow writes the keystore only into the runner
 directory, runs unit tests and lint, verifies the APK certificate against `ZEPHYR_CERT_SHA256`,
 and publishes only after a version tag is pushed. If a secret is missing or the certificate
 differs, it stops without publishing.
-private key, or passwords into chat, issues, commits, or workflow logs. The workflow writes the
-keystore only into the runner's temporary directory, verifies the resulting APK signature, and
-publishes only after a version tag is pushed. If a secret is missing, it stops before building.
 
 ## Steps
 
