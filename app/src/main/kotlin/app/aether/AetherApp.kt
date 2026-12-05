@@ -98,7 +98,7 @@ class Container(app: Application) {
         YouTubeMusic(language = language, region = region, session = { account.cookies.value?.let(WebSession::parse) }),
         YouTubeStreamResolver(http, region),
     )
-    // Kept songs written out to the Music folder are AETHER's own: listed under Kept, not twice.
+    // Kept songs written out to the Music folder are Zephyr's own: listed under Kept, not twice.
     val local = LocalSource(app) { uri -> downloads.files.isKept(uri) }
     val sources = SourceManager(listOf(youtube, local), primaryId = youtube.id)
     val catalog = Catalog()
