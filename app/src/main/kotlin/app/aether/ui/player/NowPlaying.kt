@@ -203,6 +203,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
     val position = container.playback.position.collectAsStateWithLifecycle()
     val dialPosition = remember(position) { HeldWhile(position) { player.visible } }
     val treatmentIndex by container.settings.artwork.collectAsStateWithLifecycle()
+    val playerStyle by container.settings.playerStyle.collectAsStateWithLifecycle()
     val treatment = ArtTreatment.Cycle[treatmentIndex.mod(ArtTreatment.Cycle.size)]
     // The words laid across the cover (its tattoo): the listener can have the cover alone.
     val coverWords by container.settings.coverWords.collectAsStateWithLifecycle()
@@ -287,6 +288,20 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
             hideContent = hidden,
             content = {
                 Box(Modifier.fillMaxSize().graphicsLayer { alpha = grown(Growth::ground) }.background(Color.Black))
+                // Each player appearance carries its own restrained light through the full player,
+                // behind the artwork and controls; playback and cover treatment remain untouched.
+                val styleGlow = when (playerStyle) {
+                    1 -> Color(0xFF789BCB)
+                    2 -> Color(0xFF9BDDF5)
+                    3 -> Color(0xFFC6A66A)
+                    4 -> Color(0xFFB8B8B8)
+                    5 -> Color(0xFFB58AE8)
+                    else -> Color.Transparent
+                }
+                if (playerStyle != 0) Box(
+                    Modifier.fillMaxSize().graphicsLayer { alpha = grown(Growth::ground) * 0.16f }
+                        .background(Brush.verticalGradient(listOf(styleGlow, Color.Transparent, styleGlow.copy(alpha = 0.35f)))),
+                )
                 // The cover's light, far behind everything: BitChord's mesh of its colours (Apple Music's
                 // backdrop) across the top, orbiting while the song plays, going out round the dial in the
                 // film's own rings.
