@@ -1,7 +1,7 @@
-package app.zephyr.ui.settings
+package app.aether.ui.settings
 
-import app.zephyr.player.CrossfadeRules
-import app.zephyr.ui.common.rememberPageListState
+import app.aether.player.CrossfadeRules
+import app.aether.ui.common.rememberPageListState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -44,32 +44,32 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.zephyr.core.designsystem.theme.separate
-import app.zephyr.core.designsystem.art.ArtTreatment
-import app.zephyr.core.designsystem.component.GlassPill
-import app.zephyr.core.designsystem.component.GlassSegments
-import app.zephyr.core.designsystem.component.Glyph
-import app.zephyr.core.designsystem.component.LightCross
-import app.zephyr.core.designsystem.component.Txt
-import app.zephyr.core.designsystem.component.quietClick
-import app.zephyr.core.designsystem.theme.Ink
-import app.zephyr.core.designsystem.theme.Space
-import app.zephyr.core.designsystem.theme.Type
-import app.zephyr.core.model.songCount
-import app.zephyr.core.model.songsIncluded
-import app.zephyr.ui.LocalActions
-import app.zephyr.ui.Route
-import app.zephyr.ui.common.LocalContainer
-import app.zephyr.ui.detail.BackLine
+import app.aether.core.designsystem.theme.separate
+import app.aether.core.designsystem.art.ArtTreatment
+import app.aether.core.designsystem.component.GlassPill
+import app.aether.core.designsystem.component.GlassSegments
+import app.aether.core.designsystem.component.Glyph
+import app.aether.core.designsystem.component.LightCross
+import app.aether.core.designsystem.component.Txt
+import app.aether.core.designsystem.component.quietClick
+import app.aether.core.designsystem.theme.Ink
+import app.aether.core.designsystem.theme.Space
+import app.aether.core.designsystem.theme.Type
+import app.aether.core.model.songCount
+import app.aether.core.model.songsIncluded
+import app.aether.ui.LocalActions
+import app.aether.ui.Route
+import app.aether.ui.common.LocalContainer
+import app.aether.ui.detail.BackLine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import app.zephyr.ui.common.Colophon
+import app.aether.ui.common.Colophon
 import androidx.compose.ui.platform.LocalContext
-import app.zephyr.ui.account.SignInActivity
-import app.zephyr.core.model.Outcome
-import app.zephyr.core.model.SourceError
-import app.zephyr.sources.addon.AddonSource
-import app.zephyr.ui.common.NameDialog
+import app.aether.ui.account.SignInActivity
+import app.aether.core.model.Outcome
+import app.aether.core.model.SourceError
+import app.aether.sources.addon.AddonSource
+import app.aether.ui.common.NameDialog
 
 /**
  * Settings, set like the back pages of a magazine rather than a form: numbered heads in spaced
@@ -332,7 +332,7 @@ fun SettingsScreen() {
                     latinFirst,
                 ) { settings.setLatinFirst(!latinFirst) }
                 // Only for a TV that shows Zephyr's own screen: Google's standard player shows no words.
-                if (app.zephyr.cast.CastOptions.ownReceiver(context)) Toggle(
+                if (app.aether.cast.CastOptions.ownReceiver(context)) Toggle(
                     "Lyrics on the TV",
                     "Casting to a TV that shows Zephyr's own screen, the words come up full screen there with the song, as they're sung, the song's name above them and where the words are from below. Off, the TV opens on the song. Either way, the OK key on the TV's remote turns them on and off.",
                     castLyrics,
@@ -420,7 +420,7 @@ fun SettingsScreen() {
                 Spacer(Modifier.height(16.dp))
                 Txt("Zephyr ${container.updates.version}", Type.TitleSmall)
                 // What went wrong last time Zephyr closed by itself: kept on the phone, sent only if you send it.
-                var crash by remember { mutableStateOf(app.zephyr.CrashNote.read(context)) }
+                var crash by remember { mutableStateOf(app.aether.CrashNote.read(context)) }
                 crash?.let { note ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Words("Zephyr closed by itself", "What went wrong is kept on this phone. Share it with whoever makes Zephyr, if you like; nothing is sent otherwise.", Modifier.weight(1f))
@@ -430,7 +430,7 @@ fun SettingsScreen() {
                                 val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, note)
                                 context.startActivity(android.content.Intent.createChooser(send, "Share what went wrong"))
                             })
-                            GlassPill("Clear", small = true, onClick = { app.zephyr.CrashNote.clear(context); crash = null })
+                            GlassPill("Clear", small = true, onClick = { app.aether.CrashNote.clear(context); crash = null })
                         }
                     }
                 }
@@ -442,7 +442,7 @@ fun SettingsScreen() {
         }
         item(key = "colophon") { Colophon() }
     }
-    if (importing) app.zephyr.ui.library.ImportPane(onClose = { importing = false })
+    if (importing) app.aether.ui.library.ImportPane(onClose = { importing = false })
     if (adding) NameDialog("Source address", "https://", onDone = { typed ->
         adding = false
         val address = typed.trim()
@@ -481,7 +481,7 @@ private fun AddedSource(
     address: String,
     source: AddonSource?,
     chosen: Map<String, String>,
-    output: app.zephyr.output.LosslessOutput.State,
+    output: app.aether.output.LosslessOutput.State,
     onChoose: (String, String) -> Unit,
     onRetry: () -> Unit,
     onOutputChanged: () -> Unit,
@@ -526,11 +526,11 @@ private fun AddedSource(
                 Spacer(Modifier.height(10.dp))
             } else if (wantsLossless && output.needsCompanion) {
                 GlassPill("Allow headphones", small = true, lit = true, onClick = {
-                    val address = app.zephyr.output.LosslessOutput.headphonesAddress
+                    val address = app.aether.output.LosslessOutput.headphonesAddress
                     if (address == null) {
                         companionTrouble = "Android didn't say which headphones are connected."
                     } else {
-                        app.zephyr.output.CodecCompanion.ask(
+                        app.aether.output.CodecCompanion.ask(
                             context, address,
                             onPending = { sender -> associate.launch(androidx.activity.result.IntentSenderRequest.Builder(sender).build()) },
                             onDone = { companionTrouble = null; onOutputChanged() },
@@ -543,15 +543,15 @@ private fun AddedSource(
             GlassPill("Remove", small = true, onClick = onRemove)
         }
     }
-    source?.manifest?.settings?.filter { it.type != app.zephyr.sources.addon.AddonSetting.Type.TEXT }?.forEach { setting ->
+    source?.manifest?.settings?.filter { it.type != app.aether.sources.addon.AddonSetting.Type.TEXT }?.forEach { setting ->
         val options = when (setting.type) {
-            app.zephyr.sources.addon.AddonSetting.Type.SELECT -> setting.options
-            else -> listOf(app.zephyr.sources.addon.AddonSetting.Option("Off", "false"), app.zephyr.sources.addon.AddonSetting.Option("On", "true"))
+            app.aether.sources.addon.AddonSetting.Type.SELECT -> setting.options
+            else -> listOf(app.aether.sources.addon.AddonSetting.Option("Off", "false"), app.aether.sources.addon.AddonSetting.Option("On", "true"))
         }.take(4)
         if (options.size < 2) return@forEach
         // The quality a source is asked for is its best unless the listener chose another.
         val value = chosen[setting.key]?.takeIf { v -> options.any { it.value == v } }
-            ?: (if (setting.key == app.zephyr.sources.addon.AddonManifest.QUALITY) options.first().value else setting.accept(null))
+            ?: (if (setting.key == app.aether.sources.addon.AddonManifest.QUALITY) options.first().value else setting.accept(null))
         Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
             Txt(setting.label, Type.Label, color = Ink.Grey, upper = true)
             Spacer(Modifier.height(10.dp))
