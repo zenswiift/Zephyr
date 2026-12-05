@@ -1,5 +1,7 @@
 package app.aether.ui.account
 
+import androidx.core.net.toUri
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -129,7 +131,7 @@ class SignInActivity : ComponentActivity() {
     /** Back on YouTube Music with a session: keep it, sealed, and close. */
     private fun look(url: String) {
         if (checking) return
-        val host = Uri.parse(url).host ?: return
+        val host = url.toUri().host ?: return
         if (host != "music.youtube.com") return
         val header = CookieManager.getInstance().getCookie(ORIGIN) ?: return
         if (WebSession.parse(header) == null) return
