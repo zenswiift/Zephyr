@@ -1,5 +1,6 @@
 package app.aether
 
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings as SystemSettings
 import androidx.activity.ComponentActivity
@@ -234,8 +235,7 @@ class MainActivity : ComponentActivity() {
             if (now - since >= 1_000_000_000L) {
                 fun ms(sum: Long) = String.format(java.util.Locale.US, "%.1f", sum / frames / 1e6)
                 val worst = String.format(java.util.Locale.US, "%.0f", gpuMax / 1e6)
-                val text = "${hz.toInt()} Hz   $frames fps   late ${late * 100 / frames}%
-" +
+                val text = "${hz.toInt()} Hz   $frames fps   late ${late * 100 / frames}%\n" +
                     "total ${ms(total)}  ui ${ms(ui)}  gpu ${ms(gpu)} (max $worst) ms"
                 view.post { view.text = text }
                 frames = 0
