@@ -803,7 +803,7 @@ private fun RingControls(
 
 /**
  * The format the decoder measured, never what a source claimed, as Now Playing says it (and a TV
- * showing AETHER, which is sent the same words). Nothing when unknown.
+ * showing Zephyr, which is sent the same words). Nothing when unknown.
  */
 internal fun quality(heard: HeardFormat?): String? {
     heard ?: return null
