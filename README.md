@@ -11,7 +11,7 @@ Built around the sound. Unlike anything you've used.
   <a href="https://github.com/zenswiift/Zephyr/releases"><img alt="Zephyr releases" src="https://img.shields.io/badge/Zephyr-Releases-ffffff?style=for-the-badge&labelColor=000000" /></a>
   <a href="https://github.com/zenswiift/Zephyr/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/zenswiift/Zephyr?style=for-the-badge&labelColor=000000&color=ffffff" /></a>
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-ffffff?style=for-the-badge&labelColor=000000" /></a>
-  <img alt="Android 14 or later" src="https://img.shields.io/badge/Android-10%2B-ffffff?style=for-the-badge&labelColor=000000" />
+  <img alt="Android 14 or later" src="https://img.shields.io/badge/Android-14%2B-ffffff?style=for-the-badge&labelColor=000000" />
 </p>
 
 <p align="center">
