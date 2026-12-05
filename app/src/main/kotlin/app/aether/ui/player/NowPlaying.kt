@@ -220,6 +220,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
     val coverWords by container.settings.coverWords.collectAsStateWithLifecycle()
     // The cover's light behind it, or black with the cover's faint glow, as it was.
     val coverLight by container.settings.coverLight.collectAsStateWithLifecycle()
+    val fullScreenDesign by container.settings.fullScreenDesign.collectAsStateWithLifecycle()
     val queueSheet = rememberDragState()
     // Where the music plays: this phone, or a TV on its Wi-Fi (the cast key, beside the video's).
     val castSheet = rememberDragState()
@@ -301,7 +302,10 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                 Box(Modifier.fillMaxSize().graphicsLayer { alpha = grown(Growth::ground) }.background(Color.Black))
                 // Each player appearance carries its own restrained light through the full player,
                 // behind the artwork and controls; playback and cover treatment remain untouched.
-                val styleGlow = when (playerStyle) {
+                val styleGlow = when {
+                    fullScreenDesign == 2 -> Color(0xFF38B8B2)
+                    fullScreenDesign == 1 -> Color(0xFF8B9CFF)
+                    else -> when (playerStyle) {
                     1 -> Color(0xFF789BCB)
                     2 -> Color(0xFF9BDDF5)
                     3 -> Color(0xFFC6A66A)
@@ -309,10 +313,11 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                     5 -> Color(0xFFB58AE8)
                     6 -> Color(0xFF36BFE5)
                     else -> Color.Transparent
+                    }
                 }
-                if (playerStyle != 0) Box(
+                if (playerStyle != 0 || fullScreenDesign != 0) Box(
                     Modifier.fillMaxSize().graphicsLayer { alpha = grown(Growth::ground) * 0.16f }
-                        .background(Brush.verticalGradient(listOf(styleGlow, Color.Transparent, styleGlow.copy(alpha = 0.35f)))),
+                        .background(Brush.verticalGradient(listOf(styleGlow, Color.Transparent, styleGlow.copy(alpha = if (fullScreenDesign == 2) 0.55f else 0.35f)))),
                 )
                 // The cover's light, far behind everything: BitChord's mesh of its colours (Apple Music's
                 // backdrop) across the top, orbiting while the song plays, going out round the dial in the
@@ -384,7 +389,16 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Top,
                 ) {
-                    Txt("Now playing", Type.Label, upper = true, modifier = Modifier.padding(top = 18.dp))
+                    Txt(
+                        when (fullScreenDesign) {
+                            1 -> "Now playing"
+                            2 -> "Discovered"
+                            else -> "Now playing"
+                        },
+                        Type.Label,
+                        upper = true,
+                        modifier = Modifier.padding(top = 18.dp),
+                    )
                     // On a TV, where it's playing says more than its place in the queue.
                     val on = cast.connectedName
                     if (on != null) Txt("On $on", Type.Meta, color = Ink.Grey, maxLines = 1)
