@@ -9,9 +9,9 @@ import com.google.android.gms.cast.framework.SessionProvider
 import com.google.android.gms.cast.framework.media.CastMediaOptions
 
 /**
- * How the Cast framework is told AETHER casts. Named in the manifest and read by the framework itself.
+ * How the Cast framework is told Zephyr casts. Named in the manifest and read by the framework itself.
  *
- * The receiver is AETHER's own (site/cast/) once it's registered and its id given to the build
+ * The receiver is Zephyr's own (site/cast/) once it's registered and its id given to the build
  * (`aether.castReceiverId`), and Google's standard one until then: either plays what it's handed.
  * The framework's own notification and media session are both off: the engine already has a session
  * and a notification, which follow the TV instead (BitChord's choice: a second pair, each with its own
@@ -41,7 +41,7 @@ class CastOptions : OptionsProvider {
 
         fun receiverId(context: Context): String = context.getString(R.string.aether_cast_receiver).trim().ifEmpty { StandardReceiver }
 
-        /** Whether the TV runs AETHER's own receiver, which shows the stage (the film, the dial, the words). */
+        /** Whether the TV runs Zephyr's own receiver, which shows the stage (the film, the dial, the words). */
         fun ownReceiver(context: Context): Boolean = receiverId(context) != StandardReceiver
     }
 }
