@@ -118,7 +118,7 @@ fun AetherRoot(container: Container, playBoot: Boolean, systemReducesMotion: Boo
     val scope = rememberCoroutineScope()
     val arrival = remember { Arrival().apply { if (playBoot) cornerAlpha = 0f } }
     // Previewing (debug builds), the welcome is shown as if for the first time and nothing is saved.
-    val welcomed = container.settings.onboarded.value && !previewWelcome
+    val welcomed = onboarded && !previewWelcome
     var stage by remember { mutableStateOf(if (playBoot) Stage.Boot else if (welcomed) Stage.App else Stage.Welcome) }
     var filmShown by remember { mutableStateOf(playBoot) }
     var rising by remember { mutableStateOf(false) }
