@@ -791,7 +791,7 @@ private fun RingControls(
 ) {
     val actions = LocalActions.current
     val playerStyle = LocalContainer.current.settings.playerStyle.collectAsStateWithLifecycle().value
-    // Keep the Now Playing controls in step with the selected mini-player finish.
+    // The selected appearance controls the full-screen player's accent and control finish.
     val accent = when (playerStyle) {
         1 -> Color(0xFFA9C7FF) // Apple-inspired cool silver-blue
         2 -> Color(0xFFB8E8FF) // frosted ice
