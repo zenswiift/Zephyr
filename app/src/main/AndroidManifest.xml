@@ -22,7 +22,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="Zephyr"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Aether">
+        android:theme="@style/Theme.Zephyr">
 
         <!-- Casting to a TV: the Cast framework reads how Zephyr casts from here (app.aether.cast.CastOptions). -->
         <meta-data
