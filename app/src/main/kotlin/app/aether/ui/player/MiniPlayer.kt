@@ -1,6 +1,8 @@
 package app.aether.ui.player
 
-import androidx.compose.foundation.Canvas\nimport androidx.compose.foundation.background\nimport androidx.compose.foundation.border
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset\nimport androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -37,7 +40,8 @@ import app.aether.core.designsystem.theme.Ink
 import app.aether.core.designsystem.theme.Type
 import app.aether.core.model.PlaybackState
 import app.aether.core.model.PlaybackStatus
-import app.aether.ui.LocalActions\nimport app.aether.ui.common.LocalContainer
+import app.aether.ui.LocalActions
+import app.aether.ui.common.LocalContainer
 import app.aether.core.designsystem.motion.anchor
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -51,7 +55,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun MiniPlayer(state: PlaybackState, onOpen: () -> Unit, modifier: Modifier = Modifier, face: Boolean = false) {
     val track = state.current ?: return
-    val actions = LocalActions.current\n    val container = LocalContainer.current\n    val playerStyle = container.settings.playerStyle.collectAsStateWithLifecycle().value\n    val shape = when (playerStyle) {\n        1 -> RoundedCornerShape(22.dp)\n        2 -> RoundedCornerShape(28.dp)\n        3 -> RoundedCornerShape(18.dp)\n        4 -> RoundedCornerShape(16.dp)\n        5 -> RoundedCornerShape(24.dp)\n        else -> Corners.Pill\n    }
+    val actions = LocalActions.current
+    val container = LocalContainer.current
+    val playerStyle = container.settings.playerStyle.collectAsStateWithLifecycle().value
+    val shape = when (playerStyle) {
+        1 -> RoundedCornerShape(22.dp)
+        2 -> RoundedCornerShape(28.dp)
+        3 -> RoundedCornerShape(18.dp)
+        4 -> RoundedCornerShape(16.dp)
+        5 -> RoundedCornerShape(24.dp)
+        else -> Corners.Pill
+    }
     val haptics = LocalHaptics.current
     val liquid = rememberLiquidState()
     Box(
