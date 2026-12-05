@@ -35,6 +35,14 @@ android {
         resValue("string", "aether_cast_receiver", providers.gradleProperty("aether.castReceiverId").orNull ?: "CC1AD845")
     }
     signingConfigs {
+        // A fixed, public debug key (the same on every build and on GitHub), so a new APK installs over
+        // the last one. Only for test builds: a release is signed with the key in keystore.properties.
+        getByName("debug") {
+            storeFile = rootProject.file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (releaseStore != null) {
             create("release") {
                 storeFile = file(releaseStore)

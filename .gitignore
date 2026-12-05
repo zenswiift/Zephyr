@@ -16,6 +16,7 @@ output-metadata.json
 *.jks
 *.p12
 *.keystore
+!/debug.keystore
 keystore.properties
 signing.properties
 .env
