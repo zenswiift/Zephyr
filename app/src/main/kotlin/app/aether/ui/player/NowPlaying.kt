@@ -644,7 +644,7 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int) {
             10 -> 0.94f // Liquid Glass Stage: large, centered artwork
             else -> 0.80f
         }
-        val widthFactor = when (style.coerceIn(0, 6)) {
+        val widthFactor = when (style.coerceIn(0, 10)) {
             1 -> 0.88f
             2 -> 0.74f
             3 -> 0.96f
