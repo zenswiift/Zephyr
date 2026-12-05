@@ -344,6 +344,9 @@ class Settings(context: Context) {
     val simpleGlass: StateFlow<Boolean> = _simpleGlass.asStateFlow()
 
     /** The screen held to 60 frames a second: a steady 60 is smoother than a 90 that stutters. */
+    private val _lightTheme = flag(LIGHT_THEME, false)
+    val lightTheme: StateFlow<Boolean> = _lightTheme.asStateFlow()
+
     private val _lock60 = flag(LOCK_60, false)
     val lock60: StateFlow<Boolean> = _lock60.asStateFlow()
 
@@ -449,6 +452,7 @@ class Settings(context: Context) {
     fun setReduceMotion(on: Boolean) = set(REDUCE_MOTION, on, _reduceMotion)
     fun setEfficient(on: Boolean) = set(EFFICIENT, on, _efficient)
     fun setSimpleGlass(on: Boolean) = set(SIMPLE_GLASS, on, _simpleGlass)
+    fun setLightTheme(on: Boolean) = set(LIGHT_THEME, on, _lightTheme)
     fun setLock60(on: Boolean) = set(LOCK_60, on, _lock60)
     fun setPerfMeter(on: Boolean) = set(PERF_METER, on, _perfMeter)
     fun setTimedLyrics(on: Boolean) = set(TIMED_LYRICS, on, _timedLyrics)
@@ -492,6 +496,7 @@ class Settings(context: Context) {
         const val REDUCE_MOTION = "reduce_motion"
         const val EFFICIENT = "efficient"
         const val SIMPLE_GLASS = "simple_glass"
+        const val LIGHT_THEME = "light_theme"
         const val LOCK_60 = "lock_60"
         const val PERF_METER = "perf_meter"
         const val TIMED_LYRICS = "timed_lyrics"

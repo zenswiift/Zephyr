@@ -105,6 +105,7 @@ fun SettingsScreen() {
     val artwork by settings.artwork.collectAsStateWithLifecycle()
     val playerStyle by settings.playerStyle.collectAsStateWithLifecycle()
     val simpleGlass by settings.simpleGlass.collectAsStateWithLifecycle()
+    val lightTheme by settings.lightTheme.collectAsStateWithLifecycle()
     val lock60 by settings.lock60.collectAsStateWithLifecycle()
     val perfMeter by settings.perfMeter.collectAsStateWithLifecycle()
     val timedLyrics by settings.timedLyrics.collectAsStateWithLifecycle()
@@ -290,6 +291,7 @@ fun SettingsScreen() {
                     selected = if (simpleGlass) 0 else 1,
                     onSelect = { settings.setSimpleGlass(it == 0) },
                 )
+                Toggle("Light theme", "A bright, paper-like palette throughout the app. Turn it off to return to the original dark room.", lightTheme) { settings.setLightTheme(!lightTheme) }
                 Toggle("60 FPS lock", "Holds the screen to 60 frames a second. A steady 60 feels smoother than a 90 that stutters, and the phone runs cooler.", lock60) { settings.setLock60(!lock60) }
                 Toggle("Performance meter", "A small box on screen: frames a second, how many came late, and how long the processor and the graphics took on each.", perfMeter) { settings.setPerfMeter(!perfMeter) }
             }
