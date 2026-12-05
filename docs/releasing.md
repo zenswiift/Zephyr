@@ -7,7 +7,7 @@ the application ID, signing key and update path are migrated together.
 ## The signing key
 
 The existing PKCS12 keystore (RSA 4096, alias `aether`, valid 10,000 days) lives outside the repo,
-in `%USERPROFILE%\.aether-release\`, with its passwords in `keystore.properties` beside it.
+in `%USERPROFILE%\\.aether-release\\`, with its passwords in `keystore.properties` beside it.
 A copy of that file sits in the project root, which git ignores. `app/build.gradle.kts` reads it,
 or the legacy `AETHER_KEYSTORE_FILE`, `AETHER_KEYSTORE_PASSWORD`, `AETHER_KEY_ALIAS` and
 `AETHER_KEY_PASSWORD` environment variables. Without either source, the release APK is built
@@ -17,6 +17,21 @@ unsigned.
 signed with the same key as the installed Zephyr build. An APK signed with a different key cannot
 update that installation. Do not rename the legacy keystore alias, file path or environment
 variables as part of a branding-only change.
+
+### GitHub Actions signing secrets
+
+The tag-triggered release workflow needs these repository Actions secrets:
+
+- `ZEPHYR_KEYSTORE_BASE64`: base64-encoded contents of the existing PKCS12 keystore.
+- `ZEPHYR_KEYSTORE_PASSWORD`: keystore password.
+- `ZEPHYR_KEY_ALIAS`: signing key alias.
+- `ZEPHYR_KEY_PASSWORD`: key password.
+
+Add them under **Settings → Secrets and variables → Actions**. Encode the existing keystore
+locally (for example, `base64 -w 0 path/to/keystore.p12` on Linux); never paste the keystore,
+private key, or passwords into chat, issues, commits, or workflow logs. The workflow writes the
+keystore only into the runner's temporary directory, verifies the resulting APK signature, and
+publishes only after a version tag is pushed. If a secret is missing, it stops before building.
 
 ## Steps
 
@@ -28,10 +43,11 @@ variables as part of a branding-only change.
    the same code as the debug build tested on a phone. To try one beside the installed app without
    uninstalling it, add `-Paether.applicationIdSuffix=.rc`; this property name is retained for
    compatibility.
-4. Publish a GitHub Release tagged `v<versionName>`, with the APK attached and the notes from step 2
-   followed by the APK's size and SHA-256. Name the APK with a `Zephyr` prefix (for example,
-   `Zephyr.v1.2.3.apk`). The in-app updater prefers a Zephyr-named APK; if none exists, it accepts
-   only a release with exactly one APK. Never commit APKs.
+4. Confirm device QA in [device-qa.md](device-qa.md), then push a Git tag `v<versionName>`.
+   The release workflow requires matching notes at `docs/releases/v<versionName>.md`, builds and
+   verifies the signed APK, computes SHA-256, and creates a GitHub Release with the APK and checksum.
+   The in-app updater prefers a Zephyr-named APK; if none exists, it accepts only a release with
+   exactly one APK. Never commit APKs.
 
 ## Website
 
