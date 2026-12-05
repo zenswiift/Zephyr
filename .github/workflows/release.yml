@@ -73,19 +73,20 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "$EXPECTED_CERT_SHA256" ]]; then
-            echo "Missing GitHub Actions secret: ZEPHYR_CERT_SHA256"
+            echo "::error::Missing GitHub Actions secret: ZEPHYR_CERT_SHA256"
             exit 1
           fi
           source_apk="app/build/outputs/apk/release/app-release.apk"
-          test -s "$source_apk"
+          echo "::notice::release outputs: $(ls -la app/build/outputs/apk/release/ 2>&1 | tr '\n' ' ')"
+          test -s "$source_apk" || { echo "::error::Missing $source_apk"; exit 1; }
           apksigner_path="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          test -x "$apksigner_path"
-          verification="$("$apksigner_path" verify --verbose --print-certs "$source_apk" 2>&1)"
+          test -x "$apksigner_path" || { echo "::error::apksigner not found under $ANDROID_HOME/build-tools"; exit 1; }
+          verification="$("$apksigner_path" verify --verbose --print-certs "$source_apk" 2>&1)" || { echo "::error::apksigner verify failed: $(printf '%s' "$verification" | head -3 | tr '\n' ' ')"; exit 1; }
           printf '%s\n' "$verification"
           actual="$(printf '%s\n' "$verification" | awk -F': ' '/certificate SHA-256 digest:/ {print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
           expected="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
           if [[ -z "$actual" || "$actual" != "$expected" ]]; then
-            echo "Release signing certificate does not match ZEPHYR_CERT_SHA256."
+            echo "::error::Release signing certificate does not match ZEPHYR_CERT_SHA256. actual=${actual:-none} expected=${expected}"
             exit 1
           fi
           mkdir -p dist
