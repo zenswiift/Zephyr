@@ -302,7 +302,7 @@ fun SettingsScreen() {
             Section("VI", "Now Playing") {
                 Choice(
                     title = "Player appearance",
-                    detail = "Choose a full-screen Now Playing composition. Presets change the artwork framing and placement as well as ambient light and control accents; playback and the audio engine stay the same.",
+                    detail = "Choose the full-screen Now Playing look. Presets change artwork framing, ambient light and controls; Apple-inspired uses a clean seek bar, Frosted glass uses a liquid-glass seek bar, and the other presets keep the radial dial.",
                     options = listOf("Zephyr glass", "Apple-inspired", "Frosted glass", "Midnight luxury", "Minimal", "Artwork focus", "Aurora Glass"),
                     selected = playerStyle.coerceIn(0, 6),
                     onSelect = { settings.setPlayerStyle(it) },
