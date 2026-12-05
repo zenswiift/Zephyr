@@ -11,7 +11,7 @@ Built around the sound. Unlike anything you've used.
   <a href="https://github.com/zenswiift/Zephyr/releases"><img alt="Zephyr releases" src="https://img.shields.io/badge/Zephyr-Releases-ffffff?style=for-the-badge&labelColor=000000" /></a>
   <a href="https://github.com/zenswiift/Zephyr/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/zenswiift/Zephyr?style=for-the-badge&labelColor=000000&color=ffffff" /></a>
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-ffffff?style=for-the-badge&labelColor=000000" /></a>
-  <img alt="Android 14 or later" src="https://img.shields.io/badge/Android-14%2B-ffffff?style=for-the-badge&labelColor=000000" />
+  <img alt="Android 10 or later" src="https://img.shields.io/badge/Android-10%2B-ffffff?style=for-the-badge&labelColor=000000" />
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@ It plays all of YouTube Music and your own files through an audio path that repo
 2. Download an APK if a Zephyr release is available.
 3. Install it on an Android device and open Zephyr.
 
-Zephyr currently requires Android 14 or later (API 34). Zephyr's release signing and installation notes will be added when its first release is published.
+Zephyr currently requires Android 10 or later (API 34). Zephyr's release signing and installation notes will be added when its first release is published.
 
 ## Zero nonsense
 
@@ -54,7 +54,7 @@ Zephyr currently requires Android 14 or later (API 34). Zephyr's release signing
 
 ## Quality first
 
-**An honest signal path.** Audio leaves the decoder as float wherever the output takes it, a USB DAC or headphones, so nothing above 16 bits is cut; the phone's own speaker gets 16-bit. The app never resamples. With a USB DAC on Android 14 or later, switch on Bit-perfect and lossless songs go to it untouched, at their own sample rate and bit depth; the label appears only once the phone confirms it.
+**An honest signal path.** Audio leaves the decoder as float wherever the output takes it, a USB DAC or headphones, so nothing above 16 bits is cut; the phone's own speaker gets 16-bit. The app never resamples. With a USB DAC on Android 10 or later, switch on Bit-perfect and lossless songs go to it untouched, at their own sample rate and bit depth; the label appears only once the phone confirms it.
 
 **An equaliser that knows your headphones.** Choose the pair you're wearing from 39 models, including AirPods Max and Pro, Sennheiser, Sony, Marshall and Bose, and it applies a correction made from that model's published measurements. Seven tunings of our own are there too, and profiles from AutoEq, squig.link, Equalizer APO or Wavelet import in a tap. Boosts can't clip, and with nothing chosen every sample passes through untouched.
 
@@ -110,7 +110,7 @@ Quality is measured, never claimed. Added sources play open media only: no conte
 
 ## Building
 
-Runs on Android 14 or later, in portrait. To build it you need JDK 17 or later and the Android SDK with API 37, with `local.properties` pointing at the SDK.
+Runs on Android 10 or later, in portrait. To build it you need JDK 17 or later and the Android SDK with API 37, with `local.properties` pointing at the SDK.
 
 ```sh
 ./gradlew :app:installDebug                                          # build and install on a phone
@@ -119,7 +119,7 @@ Runs on Android 14 or later, in portrait. To build it you need JDK 17 or later a
 ./gradlew :app:assembleRelease                                       # release APK
 ```
 
-A release build is signed with the key named in `keystore.properties`, which stays out of git; without one the APK comes out unsigned. Publishing is written up in [`docs/releasing.md`](docs/releasing.md). The minimum supported version is Android 14 (API 34).
+A release build is signed with the key named in `keystore.properties`, which stays out of git; without one the APK comes out unsigned. Publishing is written up in [`docs/releasing.md`](docs/releasing.md). The minimum supported version is Android 10 (API 29).
 
 | Module | What it holds |
 |---|---|
