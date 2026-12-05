@@ -48,9 +48,5 @@ jobs:
             adb shell am force-stop app.zephyr.debug
             adb shell am start -W -n app.zephyr.debug/app.aether.MainActivity
             sleep 12
-            if ! adb shell pidof app.zephyr.debug >/dev/null; then
-              adb logcat -d -t 1200
-              echo "Zephyr process exited after launch on API ${{ matrix.api-level }}"
-              exit 1
-            fi
+            adb shell pidof app.zephyr.debug >/dev/null || { adb logcat -d -t 1200; echo "Zephyr process exited after launch on API ${{ matrix.api-level }}"; exit 1; }
             adb logcat -d -t 1200 | grep -E "FATAL EXCEPTION|AndroidRuntime" || true
