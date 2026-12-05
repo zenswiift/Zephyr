@@ -38,7 +38,10 @@ fun Colophon(modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().padding(top = 96.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         LightCross(size = 48.dp, intensity = 0.7f)
         Spacer(Modifier.height(14.dp))
-        Txt("Aether", Type.Inscription.copy(fontSize = 30.sp, lineHeight = 34.sp), color = Ink.Grey)
+        Txt("Zephyr", Type.Inscription.copy(fontSize = 30.sp, lineHeight = 34.sp), color = Ink.Grey)
+        Spacer(Modifier.height(10.dp))
+        Txt("Made by zenswiift", Type.Meta, color = Ink.Grey)
+        Txt("Based on AETHER by GHOSTxASR \u00b7 GPL-3.0", Type.Meta, color = Ink.Grey)
         Box(Modifier.fillMaxWidth().aspectRatio(740f / 493f)) {
             Image(
                 painterResource(R.drawable.art_earth),

@@ -367,7 +367,7 @@ private fun Caps(
 @Composable
 private fun Logo(e: Engraving, size: Float, modifier: Modifier = Modifier) {
     BasicText(
-        "Aether",
+        "Zephyr",
         modifier,
         style = TextStyle(brush = e.ink, fontFamily = Script, fontWeight = FontWeight.W400, fontSize = size.sp, lineHeight = (size * 1.2f).sp, shadow = e.edge),
         softWrap = false,
