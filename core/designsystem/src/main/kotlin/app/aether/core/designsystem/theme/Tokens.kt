@@ -14,30 +14,20 @@ import kotlin.math.sign
  * white. Artwork brings the only colour.
  */
 object Ink {
-    val Black = Color(0xFF000000)
-    val White = Color(0xFFFFFFFF)
+    private val light = androidx.compose.runtime.mutableStateOf(false)
+    fun setLightTheme(on: Boolean) { light.value = on }
+    val isLight: Boolean get() = light.value
 
-    /** Secondary type: artists, details. */
-    val Grey = Color(0xFF9A9A9A)
-
-    /** Tertiary type: timestamps, counts, straplines. */
-    val Dim = Color(0xFF5E5E5E)
-
-    /** Faint: placeholders, disabled. */
-    val Faint = Color(0xFF3A3A3A)
-
-    /** Raised surfaces: a sheet, a skeleton. */
-    val Charcoal = Color(0xFF0D0D0D)
-    val Coal = Color(0xFF161616)
-
-    /** Hairlines and edges: white at a whisper. */
-    val Hairline = Color(0x1AFFFFFF)
-    val Edge = Color(0x33FFFFFF)
-
-    /** Glass tint over what it floats on. */
-    val GlassTint = Color(0x52000000)
-
-    /** The one colour AETHER owns: the red of the dial's hand, and nothing else. */
+    val Black: Color get() = if (light.value) Color(0xFFFFFFFF) else Color(0xFF000000)
+    val White: Color get() = if (light.value) Color(0xFF111111) else Color(0xFFFFFFFF)
+    val Grey: Color get() = if (light.value) Color(0xFF555555) else Color(0xFF9A9A9A)
+    val Dim: Color get() = if (light.value) Color(0xFF777777) else Color(0xFF5E5E5E)
+    val Faint: Color get() = if (light.value) Color(0xFFAAAAAA) else Color(0xFF3A3A3A)
+    val Charcoal: Color get() = if (light.value) Color(0xFFF4F4F4) else Color(0xFF0D0D0D)
+    val Coal: Color get() = if (light.value) Color(0xFFEAEAEA) else Color(0xFF161616)
+    val Hairline: Color get() = if (light.value) Color(0x1A000000) else Color(0x1AFFFFFF)
+    val Edge: Color get() = if (light.value) Color(0x33000000) else Color(0x33FFFFFF)
+    val GlassTint: Color get() = if (light.value) Color(0x66FFFFFF) else Color(0x52000000)
     val Signal = Color(0xFFFF3B30)
 }
 
