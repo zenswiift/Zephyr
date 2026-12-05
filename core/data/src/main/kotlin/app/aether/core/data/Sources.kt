@@ -359,7 +359,7 @@ class Settings(context: Context) {
     val perfMeter: StateFlow<Boolean> = _perfMeter.asStateFlow()
 
     // The cycle used to open on black and white, with the original second; the rest kept their places.
-    private val _playerStyle = MutableStateFlow(prefs.getInt(PLAYER_STYLE, 0).coerceIn(0, 5))
+    private val _playerStyle = MutableStateFlow(prefs.getInt(PLAYER_STYLE, 0).coerceIn(0, 10))
     /** The listener's chosen mini-player finish (0–5); unknown values fall back to the default. */
     val playerStyle: StateFlow<Int> = _playerStyle.asStateFlow()
 
@@ -463,7 +463,7 @@ class Settings(context: Context) {
     fun setTimedLyrics(on: Boolean) = set(TIMED_LYRICS, on, _timedLyrics)
     fun setArtistArt(on: Boolean) = set(ARTIST_ART, on, _artistArt)
     fun setPlayerStyle(index: Int) {
-        val safe = index.coerceIn(0, 5)
+        val safe = index.coerceIn(0, 10)
         prefs.edit().putInt(PLAYER_STYLE, safe).apply()
         _playerStyle.value = safe
     }
