@@ -303,8 +303,12 @@ fun SettingsScreen() {
                 Choice(
                     title = "Player appearance",
                     detail = "Choose the full-screen Now Playing look. Presets change artwork framing, ambient light and controls; Apple-inspired uses a clean seek bar, Frosted glass uses a liquid-glass seek bar, and the other presets keep the radial dial.",
-                    options = listOf("Zephyr glass", "Apple-inspired", "Frosted glass", "Midnight luxury", "Minimal", "Artwork focus", "Aurora Glass"),
-                    selected = playerStyle.coerceIn(0, 6),
+                    options = listOf(
+                        "Zephyr glass", "Apple-inspired", "Frosted glass", "Midnight luxury",
+                        "Minimal", "Artwork focus", "Aurora Glass",
+                        "Porcelain Glass", "Mineral Glass", "Warm Titanium",
+                    ),
+                    selected = playerStyle.coerceIn(0, 9),
                     onSelect = { settings.setPlayerStyle(it) },
                 )
                 Toggle(
