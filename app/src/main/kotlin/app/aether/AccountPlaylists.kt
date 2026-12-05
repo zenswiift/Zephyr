@@ -1,6 +1,7 @@
 package app.aether
 
 import android.content.Context
+import androidx.core.content.edit
 import app.aether.core.data.Account
 import app.aether.core.data.Library
 import app.aether.core.data.SourceManager
@@ -35,7 +36,7 @@ class AccountPlaylists(
 
     private var added: Set<String>
         get() = prefs.getStringSet(ADDED, emptySet()).orEmpty().toSet()
-        set(value) { prefs.edit().putStringSet(ADDED, value).apply() }
+        set(value) { prefs.edit { putStringSet(ADDED, value) } }
 
     fun start() {
         scope.launch(Dispatchers.IO) {
