@@ -703,7 +703,7 @@ private fun RingControls(
     onMore: () -> Unit,
     pullUp: Modifier,
 ) {
-    val actions = LocalActions.current
+    val actions = LocalActions.current\n    val playerStyle = LocalContainer.current.settings.playerStyle.collectAsStateWithLifecycle().value\n    val accent = if (playerStyle == 3) Color(0xFFC6A66A) else Ink.White
     val playing = state.isPlaying || state.status == PlaybackStatus.BUFFERING || state.status == PlaybackStatus.LOADING
     val keys = listOf(
         RingKey(Glyph.Shuffle, if (state.shuffle) "Shuffle on" else "Shuffle off", on = state.shuffle) { actions.playback.setShuffle(!state.shuffle) },
@@ -740,24 +740,24 @@ private fun RingControls(
                     arcTo(Rect(c, ri), -a1 * 180f / PI.toFloat(), -(a0 - a1) * 180f / PI.toFloat(), forceMoveTo = false)
                     close()
                 }
-                drawPath(segment, Ink.White.copy(alpha = 0.06f))
-                drawArc(Ink.White.copy(alpha = 0.5f), -a0 * 180f / PI.toFloat(), (a0 - a1) * 180f / PI.toFloat(), false, Offset(c.x - ro, c.y - ro), Size(ro * 2, ro * 2), style = Stroke(1.4.dp.toPx()))
+                drawPath(segment, accent.copy(alpha = 0.06f))
+                drawArc(accent.copy(alpha = 0.5f), -a0 * 180f / PI.toFloat(), (a0 - a1) * 180f / PI.toFloat(), false, Offset(c.x - ro, c.y - ro), Size(ro * 2, ro * 2), style = Stroke(1.4.dp.toPx()))
             }
-            drawArc(Ink.White.copy(alpha = 0.16f), startDeg, sweepDeg, false, Offset(c.x - ro, c.y - ro), Size(ro * 2, ro * 2), style = Stroke(0.8.dp.toPx()))
-            drawArc(Ink.White.copy(alpha = 0.11f), startDeg, sweepDeg, false, Offset(c.x - ri, c.y - ri), Size(ri * 2, ri * 2), style = Stroke(0.8.dp.toPx()))
+            drawArc(accent.copy(alpha = 0.16f), startDeg, sweepDeg, false, Offset(c.x - ro, c.y - ro), Size(ro * 2, ro * 2), style = Stroke(0.8.dp.toPx()))
+            drawArc(accent.copy(alpha = 0.11f), startDeg, sweepDeg, false, Offset(c.x - ri, c.y - ri), Size(ri * 2, ri * 2), style = Stroke(0.8.dp.toPx()))
             // A hairline between each key, and at either end, like the dial's marks.
             for (b in 0..keys.size) {
                 val a = PI.toFloat() - reach - b * slot
                 val dir = Offset(cos(a), -sin(a))
                 val end = b == 0 || b == keys.size
                 val inset = if (end) 0f else 7.dp.toPx()
-                drawLine(Ink.White.copy(alpha = if (end) 0.24f else 0.17f), c + dir * (ri + inset), c + dir * (ro - inset), strokeWidth = 0.8.dp.toPx())
+                drawLine(accent.copy(alpha = if (end) 0.24f else 0.17f), c + dir * (ri + inset), c + dir * (ro - inset), strokeWidth = 0.8.dp.toPx())
             }
             // A point of light under each key that's on.
             keys.forEachIndexed { i, k ->
                 if (k.on) {
                     val a = angleOf(i)
-                    drawCircle(Ink.White, radius = 1.6.dp.toPx(), center = c + Offset(cos(a), -sin(a)) * (ri + 7.dp.toPx()))
+                    drawCircle(accent, radius = 1.6.dp.toPx(), center = c + Offset(cos(a), -sin(a)) * (ri + 7.dp.toPx()))
                 }
             }
         }
@@ -781,9 +781,9 @@ private fun RingControls(
                     k.glyph,
                     size = if (k.primary) 24.dp else 19.dp,
                     color = when {
-                        k.primary || k.on -> Ink.White
+                        k.primary || k.on -> accent
                         k.dim -> Ink.Dim
-                        else -> Ink.White.copy(alpha = 0.78f)
+                        else -> accent.copy(alpha = 0.78f)
                     },
                 )
             }
