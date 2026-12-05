@@ -433,7 +433,7 @@ fun SettingsScreen() {
             Section("XI", "About") {
                 Spacer(Modifier.height(16.dp))
                 Txt("Zephyr ${container.updates.version}", Type.TitleSmall)
-                Txt("Developer: Zephyr", Type.Meta, color = Ink.Grey)
+                Txt("Developer: Himanshu Levy", Type.Meta, color = Ink.Grey)
                 // What went wrong last time Zephyr closed by itself: kept on the phone, sent only if you send it.
                 var crash by remember { mutableStateOf(app.aether.CrashNote.read(context)) }
                 crash?.let { note ->
