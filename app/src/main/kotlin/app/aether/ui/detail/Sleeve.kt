@@ -124,7 +124,7 @@ fun SleeveActions(tracks: List<Track>, saved: Boolean?, onSave: (() -> Unit)?, f
             {
                 when {
                     followed -> {
-                        container.keepSync.stop(follows!!)
+                        container.keepSync.stop(follows)
                         actions.keep.note("New songs won't be kept")
                     }
                     else -> {
