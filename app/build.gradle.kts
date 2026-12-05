@@ -23,12 +23,12 @@ android {
     namespace = "app.aether"
     compileSdk = 37
     defaultConfig {
-        applicationId = "app.aether"
-        minSdk = 29
+        applicationId = "app.zephyr"
+        minSdk = 34
         targetSdk = 36
         // major * 1,000,000 + minor * 1,000 + patch, so it only ever rises.
-        versionCode = 3_001_000
-        versionName = "3.1.0"
+        versionCode = 1_000
+        versionName = "0.1.0"
         // The TV's receiver: AETHER's own (site/cast/, once registered with Google Cast and its id
         // given here as -Paether.castReceiverId=XXXXXXXX or in gradle.properties), or Google's standard
         // one, which plays the music on its own plain screen. docs/cast.md says how.

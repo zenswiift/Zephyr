@@ -339,6 +339,6 @@ class UpdateCenter internal constructor(
             )
         }
 
-        private const val RELEASE_PACKAGE = "app.aether"
+        private const val RELEASE_PACKAGE = "app.zephyr"
     }
 }

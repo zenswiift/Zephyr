@@ -8,7 +8,7 @@ plugins {
 android {
     namespace = "app.aether.player"
     compileSdk = 37
-    defaultConfig { minSdk = 29 }
+    defaultConfig { minSdk = 34 }
     testOptions { unitTests.isReturnDefaultValues = true }
     // Automix's analyser and loop mix (BitChord's native code).
     ndkVersion = "28.2.13676358"
