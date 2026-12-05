@@ -584,7 +584,7 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp) {
 }
 
 /**
- * The song's name as every name in AETHER is set (the grotesk's capitals, as on Listen and in the
+ * The song's name as every name in Zephyr is set (the grotesk's capitals, as on Listen and in the
  * mini player), on one line; what qualifies it ("From GTA VI: Original Score", "feat. King
  * Princess") in the serif, small and grey, beneath; who made it (a way to them); and what the
  * decoder measured. A line too long for the screen drifts slowly sideways, fading at its edges.
