@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * The sources AETHER knows, routed by id: `ytm:…` goes to YouTube Music, `local:…` to the phone.
+ * The music sources Zephyr knows, routed by id: `ytm:…` goes to YouTube Music, `local:…` to the phone.
  * [primary] fills Home, Explore and search. Screens never hold a source themselves.
  *
  * For listening, the listener's own sources ([CopySource]: the addons they added) are asked first for
@@ -267,7 +267,7 @@ class Settings(context: Context) {
 
     private val _lyricsFolders = MutableStateFlow(prefs.getStringSet(LYRICS_FOLDERS, emptySet()).orEmpty().toList().sorted())
 
-    /** Folders the listener let AETHER read `.lrc` files from (Android's document trees), for the songs on the phone. */
+    /** Folders the listener let Zephyr read `.lrc` files from (Android's document trees), for the songs on the phone. */
     val lyricsFolders: StateFlow<List<String>> = _lyricsFolders.asStateFlow()
 
     fun addLyricsFolder(tree: String) = setLyricsFolders(_lyricsFolders.value + tree)
@@ -388,7 +388,7 @@ class Settings(context: Context) {
 
     private val _castLyrics = flag(CAST_LYRICS, false)
     /**
-     * Casting to a TV that shows AETHER's own screen, the song's words come up full screen there as soon
+     * Casting to a TV that shows Zephyr's own screen, the song's words come up full screen there as soon
      * as the song does. Off, the TV opens on the song, and its remote's OK key brings the words up.
      */
     val castLyrics: StateFlow<Boolean> = _castLyrics.asStateFlow()
