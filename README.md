@@ -1,6 +1,6 @@
 > **Zephyr** is a music app project by [@zenswiift](https://github.com/zenswiift), based on [AETHER](https://github.com/GHOSTxASR/AETHER) by GHOSTxASR (GPL-3.0). The original license and credits stay in this repository. The text below is still the original AETHER README and will be rewritten as Zephyr changes.
 
-<h1 align="center">AETHER</h1>
+<h1 align="center">ZEPHYR</h1>
 
 <p align="center">
 <b>A premium music player for Android.</b><br>
@@ -8,8 +8,8 @@ Built around the sound. Unlike anything you've used.
 </p>
 
 <p align="center">
-  <a href="https://github.com/GHOSTxASR/AETHER/releases/latest/download/AETHER.v3.1.apk"><img alt="Download the APK" src="https://img.shields.io/badge/Download-APK-ffffff?style=for-the-badge&labelColor=000000" /></a>
-  <a href="https://github.com/GHOSTxASR/AETHER/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/GHOSTxASR/AETHER?style=for-the-badge&labelColor=000000&color=ffffff" /></a>
+  <a href="https://github.com/zenswiift/Zephyr/releases"><img alt="Download the APK" src="https://img.shields.io/badge/Download-APK-ffffff?style=for-the-badge&labelColor=000000" /></a>
+  <a href="https://github.com/zenswiift/Zephyr/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/zenswiift/Zephyr?style=for-the-badge&labelColor=000000&color=ffffff" /></a>
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-ffffff?style=for-the-badge&labelColor=000000" /></a>
   <img alt="Android 10 or later" src="https://img.shields.io/badge/Android-10%2B-ffffff?style=for-the-badge&labelColor=000000" />
 </p>
@@ -28,13 +28,16 @@ Built around the sound. Unlike anything you've used.
   <img src="docs/images/card-song.jpg" width="24%" alt="A song card in black metal">
 </p>
 
-AETHER is made the way a fine watch is made: every part considered, nothing there for show. Pure black. One glass. Three typefaces. The only colour on the screen comes from the music you're playing.
+Zephyr is made the way a fine watch is made: every part considered, nothing there for show. Pure black. One glass. Three typefaces. The only colour on the screen comes from the music you're playing.
 
 It plays all of YouTube Music and your own files through an audio path that reports exactly what it measured, in an interface no other music app looks or moves like.
 
-<p align="center"><a href="https://aether-music-player.vercel.app/">Website</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="https://github.com/GHOSTxASR/AETHER/releases/latest">Releases</a></p>
+<p align="center"><a href="https://github.com/zenswiift/Zephyr">Source</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="https://github.com/zenswiift/Zephyr/releases">Releases</a></p>
 
 ## Download
+
+> Zephyr is currently being adapted from the upstream AETHER project. Do not use upstream AETHER APK links as Zephyr releases; only builds published in this repository are Zephyr builds.
+
 
 1. Download **[AETHER v3.1.apk](https://github.com/GHOSTxASR/AETHER/releases/latest/download/AETHER.v3.1.apk)** from the latest release.
 2. Open it on your phone. Android asks once to allow installs from your browser or file manager.
@@ -58,11 +61,11 @@ Needs Android 10 or later. Every release is signed with the same key, so new ver
 
 **Your whole library.** The complete YouTube Music catalogue, as a guest or signed in on Google's own page. Your own FLAC, ALAC and WAV files, as albums and folder by folder. Songs and whole playlists kept for offline, as files in your Music folder, picking up new additions on Wi-Fi. Your playlists and liked songs kept in step with your YouTube Music account, both ways, playlist by playlist. Your own sources, added by address over an open protocol.
 
-**The best copy there is.** For a song from YouTube Music, your own sources are asked for the very same recording first, lossless where they have it. When one turns up while the song plays, AETHER goes over to it mid-song, lined up by its sound and handed over in a crossfade you shouldn't hear.
+**The best copy there is.** For a song from YouTube Music, your own sources are asked for the very same recording first, lossless where they have it. When one turns up while the song plays, Zephyr goes over to it mid-song, lined up by its sound and handed over in a crossfade you shouldn't hear.
 
 **Songs that meet.** Crossfade of 2 to 12 seconds, never between an album's songs that run into each other. Or Automix: each song measured on the phone (tempo, beats, phrases, key, where the voice is) and run into the next the way a DJ would, in time and on the bar, the bass handed over.
 
-**Your playlists, from anywhere.** Bring them in from a file (M3U, CSV, Spotify's data download) or a public Spotify or Apple Music link, each song found as exactly as AETHER can; take any of them out as M3U8 or CSV.
+**Your playlists, from anywhere.** Bring them in from a file (M3U, CSV, Spotify's data download) or a public Spotify or Apple Music link, each song found as accurately as Zephyr can; take any of them out as M3U8 or CSV.
 
 ## Nothing else does this
 
@@ -88,7 +91,7 @@ Needs Android 10 or later. Every release is signed with the same key, so new ver
 
 ## Privacy
 
-Your YouTube sign-in is sealed with the Android Keystore, and a card leaves the phone only when you send it. Apart from fetching music, AETHER makes five kinds of request. Each can be turned off, in Settings or, for a song's video, with the video key on Now Playing, and none says anything about you.
+Your YouTube sign-in is sealed with the Android Keystore, and a card leaves the phone only when you send it. Apart from fetching music, Zephyr makes five kinds of request. Each can be turned off, in Settings or, for a song's video, with the video key on Now Playing, and none says anything about you.
 
 | For | Asks | Sends |
 |---|---|---|
@@ -96,7 +99,7 @@ Your YouTube sign-in is sealed with the Android Keystore, and a card leaves the 
 | Artist and album art | Apple's public pages | An artist's name and an album's title |
 | Song video | Apple's public pages | A song's title and artist |
 | Song video, the community's covers | The community's index of looping covers | Nothing: the whole list is fetched and matched on the phone |
-| Updates | GitHub's list of AETHER's releases | Nothing: it reads the newest release's number |
+| Updates | GitHub's list of Zephyr's releases | Nothing: it reads the newest release's number |
 
 Sync with YouTube Music, switched on for a playlist, sends that playlist's changes to your own YouTube Music account, and nowhere else.
 
@@ -134,10 +137,10 @@ What changed and when is in [`CHANGELOG.md`](CHANGELOG.md). Design and engineeri
 
 ## Credits
 
-AETHER stands on PODIUM, LastWave-native and BitChord (GPL-3.0), Kyant's Backdrop, Media3, Coil, [AutoEq](https://github.com/jaakkopasanen/AutoEq) and the people who measured the headphones, and Phosphor Icons. Everything is listed with its licence in [`third_party/NOTICES.md`](third_party/NOTICES.md), and the statue photographers in [`third_party/STATUE_PHOTOS.md`](third_party/STATUE_PHOTOS.md).
+The original AETHER project stands on PODIUM, LastWave-native and BitChord (GPL-3.0), Kyant's Backdrop, Media3, Coil, [AutoEq](https://github.com/jaakkopasanen/AutoEq) and the people who measured the headphones, and Phosphor Icons. Everything is listed with its licence in [`third_party/NOTICES.md`](third_party/NOTICES.md), and the statue photographers in [`third_party/STATUE_PHOTOS.md`](third_party/STATUE_PHOTOS.md).
 
 ## Licence
 
 [GPL-3.0](LICENSE). Third-party parts keep their own licences and notices.
 
-AETHER is an independent project. It isn't affiliated with or endorsed by YouTube, Google, Apple or any headphone maker named here, and all music, artwork and trademarks belong to their owners.
+Zephyr is an independent project, derived from AETHER. It isn't affiliated with or endorsed by YouTube, Google, Apple or any headphone maker named here, and all music, artwork and trademarks belong to their owners.
