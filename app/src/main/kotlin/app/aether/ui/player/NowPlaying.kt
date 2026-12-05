@@ -581,7 +581,7 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int) {
     /** Centred between the keys either side: as far in on the left as the two keys reach on the right. */
     val heading = Spot(edge + 108.dp, top + 2.dp, w - (edge + 108.dp) * 2, 52.dp)
     val grabber = Spot(w / 2 - 36.dp, top + 2.dp, 72.dp, 16.dp)
-    private val radius = minOf((w - edge * 2) / 2, h * 0.2f) * when (style.coerceIn(0, 6)) {
+    private val radius = minOf((w - edge * 2) / 2, h * 0.2f) * when (style.coerceIn(0, 9)) {
         1 -> 0.94f
         2 -> 1.04f
         3 -> 0.90f
@@ -592,7 +592,7 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int) {
     }
     val dial = Spot(w / 2 - radius - 14.dp, h - bottom - radius - 20.dp, (radius + 14.dp) * 2, radius + 20.dp)
     private val pivotY = h - bottom - 6.dp
-    val key = when (style.coerceIn(0, 6)) {
+    val key = when (style.coerceIn(0, 9)) {
         4 -> 48.dp
         5 -> 56.dp
         else -> 52.dp
@@ -831,9 +831,7 @@ private fun RingControls(
         4 -> Color(0xFFD6D6D6) // minimal silver
         5 -> Color(0xFFD7A6FF) // artwork focus lilac
         6 -> Color(0xFF9DEBFF) // Aurora Glass cyan
-        7 -> Color(0xFFE5E8ED) // porcelain glass
-        8 -> Color(0xFFB9D6D0) // mineral glass
-        9 -> Color(0xFFD8C7AA) // warm titanium
+        // Additional compositions keep Zephyr's own silver-white signal; materials do not rebrand it.
         else -> Ink.White
     }
     val playing = state.isPlaying || state.status == PlaybackStatus.BUFFERING || state.status == PlaybackStatus.LOADING
