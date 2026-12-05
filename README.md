@@ -42,7 +42,7 @@ It plays all of YouTube Music and your own files through an audio path that repo
 2. Download an APK if a Zephyr release is available.
 3. Install it on an Android device and open Zephyr.
 
-Zephyr currently requires Android 10 or later (API 34). Zephyr's release signing and installation notes will be added when its first release is published.
+Zephyr currently requires Android 10 or later (API 29). Zephyr's release signing and installation notes will be added when its first release is published.
 
 ## Zero nonsense
 
