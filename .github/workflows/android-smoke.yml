@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - feature/aurora-glass-player
+      - feature/zephyr-refinement
 
 permissions:
   contents: read
