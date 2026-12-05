@@ -2,6 +2,7 @@
 package app.aether.update
 
 import android.content.Context
+import androidx.core.content.edit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -55,19 +56,19 @@ internal class PrefsUpdateStore(context: Context) : UpdateStore {
     private val prefs = context.applicationContext.getSharedPreferences("aether-updates", Context.MODE_PRIVATE)
     override var automatic: Boolean
         get() = prefs.getBoolean("automatic", true)
-        set(v) = prefs.edit().putBoolean("automatic", v).apply()
+        set(v) = prefs.edit { putBoolean("automatic", v) }
     override var lastCheckedAt: Long
         get() = prefs.getLong("last-checked", 0L)
-        set(v) = prefs.edit().putLong("last-checked", v).apply()
+        set(v) = prefs.edit { putLong("last-checked", v) }
     override var ignoredTag: String?
         get() = prefs.getString("ignored", null)
-        set(v) = prefs.edit().putString("ignored", v).apply()
+        set(v) = prefs.edit { putString("ignored", v) }
     override var remindAfter: Long
         get() = prefs.getLong("remind-after", 0L)
-        set(v) = prefs.edit().putLong("remind-after", v).apply()
+        set(v) = prefs.edit { putLong("remind-after", v) }
     override var lastAnswer: String?
         get() = prefs.getString("last-answer", null)
-        set(v) = prefs.edit().putString("last-answer", v).apply()
+        set(v) = prefs.edit { putString("last-answer", v) }
 }
 
 /**
