@@ -384,6 +384,15 @@ class Settings(context: Context) {
     val coverWords: StateFlow<Boolean> = _coverWords.asStateFlow()
     fun setCoverWords(on: Boolean) = set(COVER_WORDS, on, _coverWords)
 
+    private val _fullScreenDesign = MutableStateFlow(prefs.getInt(FULL_SCREEN_DESIGN, 0).coerceIn(0, 2))
+    /** Full-screen Now Playing composition: 0 Zephyr, 1 Artwork Flow, 2 Discovery Flow. */
+    val fullScreenDesign: StateFlow<Int> = _fullScreenDesign.asStateFlow()
+    fun setFullScreenDesign(style: Int) {
+        val safe = style.coerceIn(0, 2)
+        prefs.edit().putInt(FULL_SCREEN_DESIGN, safe).apply()
+        _fullScreenDesign.value = safe
+    }
+
     private val _coverLight = flag(COVER_LIGHT, true)
     /** The cover's colours as moving light behind Now Playing; off, black with the cover's faint glow, as it was. */
     val coverLight: StateFlow<Boolean> = _coverLight.asStateFlow()
@@ -520,6 +529,7 @@ class Settings(context: Context) {
         const val SONG_VIDEO = "song_video"
         const val COVER_WORDS = "cover_words"
         const val COVER_LIGHT = "cover_light"
+        const val FULL_SCREEN_DESIGN = "full_screen_design"
         const val CAST_LYRICS = "cast_lyrics"
         const val MUSIC_VIDEO = "music_video"
         const val CARD_SILVER = "card_silver"
