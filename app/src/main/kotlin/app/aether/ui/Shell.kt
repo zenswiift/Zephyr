@@ -1082,10 +1082,12 @@ private fun Rooms(nav: Navigator, barGlass: LayerBackdrop, enabled: Boolean, mod
                                 raw > end -> end + Motion.rubberBand(raw - end, slot * tabs.size)
                                 else -> raw
                             }
-                            scope.launch { x.snapTo(pos) }
+                            x.snapTo(pos)
                             if (!reduce) {
                                 val v = tracker.calculateVelocity().x
-                                scope.launch { lean.animateTo((v / 5200f).coerceIn(-0.2f, 0.2f), spring(dampingRatio = 0.8f, stiffness = 900f)) }
+                                // Update the lean in the gesture coroutine; spawning one animation per
+                                // pointer event races the drop's position and causes visible jitter.
+                                lean.snapTo((v / 5200f).coerceIn(-0.2f, 0.2f))
                             }
                             val nearest = ((pos + slot / 2f) / slot).toInt().coerceIn(0, tabs.lastIndex)
                             if (nearest != crossed) { crossed = nearest; haptics.tick() }
