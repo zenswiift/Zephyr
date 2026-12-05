@@ -848,28 +848,62 @@ private fun RingControls(
     )
     // The presets change the control composition, not just its tint. Each branch keeps the
     // same playback actions and touch targets, but gives them a different spatial hierarchy.
-    if (playerStyle == 1 || playerStyle == 3) {
+    if (playerStyle == 1) {
         Row(
-            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = if (playerStyle == 1) 8.dp else 18.dp),
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.Bottom,
         ) {
-            keys.forEach { key -> PlayerControlKey(key, accent, size = if (playerStyle == 1) 44.dp else 48.dp) }
+            keys.forEach { key -> PlayerControlKey(key, accent, size = 42.dp) }
         }
         return
     }
-    if (playerStyle == 2 || playerStyle == 5) {
+    if (playerStyle == 3) {
         Column(
-            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = if (playerStyle == 2) 12.dp else 24.dp, vertical = 8.dp),
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.Bottom,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            keys.firstOrNull { it.primary }?.let { PlayerControlKey(it, accent, size = 62.dp) }
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                keys.filterNot { it.primary }.forEach { PlayerControlKey(it, accent, size = 42.dp) }
+            }
+        }
+        return
+    }
+    if (playerStyle == 2) {
+        Column(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.Bottom,
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                keys.take(3).forEach { PlayerControlKey(it, accent, size = if (playerStyle == 5) 50.dp else 46.dp) }
+                keys.take(3).forEach { PlayerControlKey(it, accent, size = 46.dp) }
             }
-            Spacer(Modifier.height(if (playerStyle == 5) 14.dp else 6.dp))
+            Spacer(Modifier.height(6.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                 keys.drop(3).forEach { PlayerControlKey(it, accent, size = if (it.primary) 58.dp else 46.dp) }
             }
+        }
+        return
+    }
+    if (playerStyle == 5) {
+        Column(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 26.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.Bottom,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                keys.take(3).forEach { PlayerControlKey(it, accent, size = 44.dp) }
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                PlayerControlKey(keys[5], accent, size = 44.dp)
+                PlayerControlKey(keys[3], accent, size = 60.dp)
+                PlayerControlKey(keys[4], accent, size = 44.dp)
+            }
+            Spacer(Modifier.height(4.dp))
+            PlayerControlKey(keys[6], accent, size = 42.dp)
         }
         return
     }
