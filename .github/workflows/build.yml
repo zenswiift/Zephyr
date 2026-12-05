@@ -2,6 +2,9 @@ name: Build APK
 on:
   workflow_dispatch:
   push:
+concurrency:
+  group: zephyr-ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
