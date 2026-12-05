@@ -563,10 +563,22 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int) {
     /** Centred between the keys either side: as far in on the left as the two keys reach on the right. */
     val heading = Spot(edge + 108.dp, top + 2.dp, w - (edge + 108.dp) * 2, 52.dp)
     val grabber = Spot(w / 2 - 36.dp, top + 2.dp, 72.dp, 16.dp)
-    private val radius = minOf((w - edge * 2) / 2, h * 0.2f)
+    private val radius = minOf((w - edge * 2) / 2, h * 0.2f) * when (style.coerceIn(0, 6)) {
+        1 -> 0.94f
+        2 -> 1.04f
+        3 -> 0.90f
+        4 -> 0.78f
+        5 -> 1.08f
+        6 -> 1.02f
+        else -> 1f
+    }
     val dial = Spot(w / 2 - radius - 14.dp, h - bottom - radius - 20.dp, (radius + 14.dp) * 2, radius + 20.dp)
     private val pivotY = h - bottom - 6.dp
-    val key = 52.dp
+    val key = when (style.coerceIn(0, 6)) {
+        4 -> 48.dp
+        5 -> 56.dp
+        else -> 52.dp
+    }
     val previous = Spot(w / 2 - radius * 0.47f - key / 2, pivotY - 36.dp - key / 2, key, key)
     val next = Spot(w / 2 + radius * 0.47f - key / 2, pivotY - 36.dp - key / 2, key, key)
 
