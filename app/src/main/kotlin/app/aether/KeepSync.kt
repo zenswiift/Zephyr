@@ -1,6 +1,7 @@
 package app.aether
 
 import android.content.Context
+import androidx.core.content.edit
 import android.net.ConnectivityManager
 import app.aether.core.data.Library
 import app.aether.core.data.Settings
@@ -57,7 +58,7 @@ class KeepSync(
     /** From now on, songs added to this collection are kept too. [tracks] are the ones already asked for. */
     fun follow(key: String, tracks: List<Track>) {
         settings.setCollectionKept(key, true)
-        known.edit().putStringSet(key, ids(tracks)).apply()
+        known.edit { putStringSet(key, ids(tracks)) }
         // A long list only shows its first songs: the rest come now, as anything new would.
         scope.launch { sync(key) }
     }
@@ -65,7 +66,7 @@ class KeepSync(
     /** New songs are left alone from now on. What's on the phone stays on the phone. */
     fun stop(key: String) {
         settings.setCollectionKept(key, false)
-        known.edit().remove(key).apply()
+        known.edit { remove(key) }
     }
 
     /** True when something has to wait for Wi-Fi. */
@@ -85,7 +86,7 @@ class KeepSync(
             val seen = known.getStringSet(key, emptySet()).orEmpty()
             val fresh = current.filter { it.id.value !in seen }
             if (fresh.isNotEmpty()) downloads.keep(fresh)
-            known.edit().putStringSet(key, ids(current)).apply()
+            known.edit { putStringSet(key, ids(current)) }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
