@@ -114,12 +114,12 @@ Runs on Android 14 or later, in portrait. To build it you need JDK 17 or later a
 
 ```sh
 ./gradlew :app:installDebug                                          # build and install on a phone
-./gradlew :ytmusic:test :core:model:test :player:testDebugUnitTest   # unit tests
+./gradlew testDebugUnitTest                                         # unit tests
 ./gradlew :ytmusic:liveCheck                                         # check every YouTube Music surface live
 ./gradlew :app:assembleRelease                                       # release APK
 ```
 
-A release build is signed with the key named in `keystore.properties`, which stays out of git; without one the APK comes out unsigned. Publishing is written up in [`docs/releasing.md`](docs/releasing.md). AGSL shaders need Android 13, and the dot morph and bit-perfect output need 14. Older phones fall back quietly.
+A release build is signed with the key named in `keystore.properties`, which stays out of git; without one the APK comes out unsigned. Publishing is written up in [`docs/releasing.md`](docs/releasing.md). The minimum supported version is Android 14 (API 34).
 
 | Module | What it holds |
 |---|---|
