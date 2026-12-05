@@ -768,6 +768,37 @@ private fun Drift(modifier: Modifier = Modifier, moving: Boolean = true, content
 }
 
 /** One key on the housing. */
+
+@Composable
+private fun PlayerControlKey(key: RingKey, accent: Color, size: androidx.compose.ui.unit.Dp) {
+    Box(
+        Modifier
+            .size(size)
+            .semantics { role = Role.Button; contentDescription = key.label }
+            .clip(CircleShape)
+            .quietClick(key.onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (key.primary) {
+            Box(
+                Modifier
+                    .size(size)
+                    .background(accent.copy(alpha = 0.13f), CircleShape)
+                    .border(1.dp, accent.copy(alpha = 0.34f), CircleShape),
+            )
+        }
+        Icon(
+            key.glyph,
+            size = if (key.primary) size * 0.46f else size * 0.38f,
+            color = when {
+                key.primary || key.on -> accent
+                key.dim -> Ink.Dim
+                else -> accent.copy(alpha = 0.78f)
+            },
+        )
+    }
+}
+
 private class RingKey(val glyph: Glyph, val label: String, val on: Boolean = false, val dim: Boolean = false, val primary: Boolean = false, val onClick: () -> Unit)
 
 /**
@@ -815,6 +846,64 @@ private fun RingControls(
         ) { actions.playback.cycleRepeat() },
         RingKey(Glyph.More, "More", onClick = onMore),
     )
+    // The presets change the control composition, not just its tint. Each branch keeps the
+    // same playback actions and touch targets, but gives them a different spatial hierarchy.
+    if (playerStyle == 1 || playerStyle == 3) {
+        Row(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = if (playerStyle == 1) 8.dp else 18.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            keys.forEach { key -> PlayerControlKey(key, accent, size = if (playerStyle == 1) 44.dp else 48.dp) }
+        }
+        return
+    }
+    if (playerStyle == 2 || playerStyle == 5) {
+        Column(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = if (playerStyle == 2) 12.dp else 24.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.Bottom,
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                keys.take(3).forEach { PlayerControlKey(it, accent, size = if (playerStyle == 5) 50.dp else 46.dp) }
+            }
+            Spacer(Modifier.height(if (playerStyle == 5) 14.dp else 6.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                keys.drop(3).forEach { PlayerControlKey(it, accent, size = if (it.primary) 58.dp else 46.dp) }
+            }
+        }
+        return
+    }
+    if (playerStyle == 4) {
+        Column(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.Bottom,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                keys.filterNot { it.primary }.forEach { PlayerControlKey(it, accent, size = 42.dp) }
+            }
+            Spacer(Modifier.height(10.dp))
+            keys.firstOrNull { it.primary }?.let { PlayerControlKey(it, accent, size = 62.dp) }
+        }
+        return
+    }
+    if (playerStyle == 6) {
+        Row(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                keys.take(3).forEach { PlayerControlKey(it, accent, size = 44.dp) }
+            }
+            keys.firstOrNull { it.primary }?.let { PlayerControlKey(it, accent, size = 62.dp) }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                keys.drop(4).forEach { PlayerControlKey(it, accent, size = 44.dp) }
+            }
+        }
+        return
+    }
+
     val reach = stage.ringReach
     val slot = (PI.toFloat() - 2f * reach) / keys.size
     // Angles are measured from the right, upward, as on a dial; key i is centred at this one.
