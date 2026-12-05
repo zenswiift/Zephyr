@@ -144,7 +144,7 @@ fun LyricsStage(track: Track, pane: DragState, following: androidx.compose.runti
         when (words) {
             Words.Waiting -> GridDots(Modifier.align(Alignment.Center))
             is Words.Timed -> when {
-                style in 3..7 -> {
+                style in 3..8 -> {
                     val lines = remember(words.lines, shownGlosses) {
                         if (shownGlosses.isEmpty()) words.lines
                         else words.lines.mapIndexed { i, line ->
@@ -248,7 +248,7 @@ private fun NewLyrics(
     val active = readable.indexOfLast { it.startMs <= positionMs }.coerceIn(0, readable.lastIndex)
     val listState = rememberLazyListState()
 
-    if (style == 4 || style == 6) {
+    if (style == 4 || style == 6 || style == 8) {
         val previous = readable.getOrNull(active - 1)
         val current = readable[active]
         val next = readable.getOrNull(active + 1)
@@ -268,13 +268,29 @@ private fun NewLyrics(
                     TimedWords(it, readable.getOrNull(active + 2)?.startMs, positionMs, false, style, onSeek,
                         Modifier.fillMaxWidth().padding(top = 34.dp))
                 }
-            } else {
+            } else if (style == 6) {
                 Txt("NOW SINGING", Type.Label, color = Ink.Grey, upper = true)
                 Spacer(Modifier.height(22.dp))
                 TimedWords(current, next?.startMs, positionMs, true, style, onSeek, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(22.dp))
                 next?.let { Txt(it.text, Type.Body, color = Ink.Dim, align = TextAlign.Center, maxLines = 2) }
                 previous?.let { Txt(it.text, Type.Meta, color = Ink.Grey.copy(alpha = 0.55f), align = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 16.dp)) }
+            } else {
+                // Margin Notes: the live phrase sits in a quiet editorial column, with adjacent
+                // phrases treated as marginal context rather than a second karaoke stage.
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                    Box(Modifier.width(2.dp).height(116.dp).background(Ink.White.copy(alpha = 0.55f), RoundedCornerShape(2.dp)))
+                    Spacer(Modifier.width(18.dp))
+                    Column(Modifier.weight(1f)) {
+                        Txt("VERSE  ${active + 1}", Type.Label, color = Ink.Grey, upper = true)
+                        Spacer(Modifier.height(14.dp))
+                        TimedWords(current, next?.startMs, positionMs, true, style, onSeek, Modifier.fillMaxWidth())
+                        next?.let {
+                            Spacer(Modifier.height(18.dp))
+                            Txt(it.text, Type.Meta, color = Ink.Dim, maxLines = 2)
+                        }
+                    }
+                }
             }
         }
         return
