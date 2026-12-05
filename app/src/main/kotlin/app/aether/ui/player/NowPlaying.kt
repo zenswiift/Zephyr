@@ -656,12 +656,12 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int) {
         }
         val pw = minOf((w - 60.dp) * widthFactor, areaH * aspect)
         val ph = pw / aspect
-        val x = when (style.coerceIn(0, 6)) {
+        val x = when (style.coerceIn(0, 10)) {
             1 -> edge + 6.dp
             2 -> w - edge - 6.dp - pw
             else -> (w - pw) / 2
         }
-        val y = when (style.coerceIn(0, 6)) {
+        val y = when (style.coerceIn(0, 10)) {
             4 -> areaTop + areaH - ph
             5 -> areaTop
             6 -> areaTop + (areaH - ph) * 0.62f
