@@ -13,6 +13,7 @@ import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -124,6 +125,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import app.aether.core.designsystem.component.ClockDial
+import app.aether.core.designsystem.component.WakeSeekBar
 import app.aether.core.designsystem.component.Icon
 import app.aether.core.designsystem.glass.liquidTouch
 import app.aether.core.designsystem.glass.rememberLiquidState
@@ -210,6 +212,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
         3 -> Color(0xFFC6A66A)
         4 -> Color(0xFFD6D6D6)
         5 -> Color(0xFFD7A6FF)
+        6 -> Color(0xFF9DEBFF)
         else -> Ink.Signal
     }
     val treatment = ArtTreatment.Cycle[treatmentIndex.mod(ArtTreatment.Cycle.size)]
@@ -264,7 +267,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val top = insets.calculateTopPadding()
         val bottom = insets.calculateBottomPadding()
-        val stage = remember(maxWidth, maxHeight, top, bottom) { Stage(maxWidth, maxHeight, top, bottom) }
+        val stage = remember(maxWidth, maxHeight, top, bottom, playerStyle) { Stage(maxWidth, maxHeight, top, bottom, playerStyle) }
         val screen = with(LocalDensity.current) { maxHeight.toPx() }
         SideEffect { lyricsPane.travelPx = screen }
         // While the words' page follows the song, a pull down anywhere on it takes the lyrics away;
@@ -304,6 +307,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                     3 -> Color(0xFFC6A66A)
                     4 -> Color(0xFFB8B8B8)
                     5 -> Color(0xFFB58AE8)
+                    6 -> Color(0xFF36BFE5)
                     else -> Color.Transparent
                 }
                 if (playerStyle != 0) Box(
@@ -487,17 +491,33 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                }
                // Its foot (the dial, the ring and the keys either side), where it stands, the same way.
                Box(Modifier.fillMaxSize().bloom(window, player)) {
-                ClockDial(
-                    position = dialPosition,
-                    durationMs = state.durationMs,
-                    playing = state.isPlaying,
-                    onSeek = { actions.playback.seekTo(it) },
-                    onScrubbing = { scrubbing = it },
-                    running = !lyricsUp && shown,
-                    window = { automixWindow.value?.let { it.start to it.end } },
-                    handColor = dialAccent,
-                    modifier = Modifier.at(stage.dial),
-                )
+                when (playerStyle) {
+                    1 -> WakeSeekBar(
+                        positionMs = dialPosition.value,
+                        durationMs = state.durationMs,
+                        onSeek = { actions.playback.seekTo(it) },
+                        modifier = Modifier.at(stage.dial),
+                        liveGlass = false,
+                    )
+                    2 -> WakeSeekBar(
+                        positionMs = dialPosition.value,
+                        durationMs = state.durationMs,
+                        onSeek = { actions.playback.seekTo(it) },
+                        modifier = Modifier.at(stage.dial),
+                        liveGlass = true,
+                    )
+                    else -> ClockDial(
+                        position = dialPosition,
+                        durationMs = state.durationMs,
+                        playing = state.isPlaying,
+                        onSeek = { actions.playback.seekTo(it) },
+                        onScrubbing = { scrubbing = it },
+                        running = !lyricsUp && shown,
+                        window = { automixWindow.value?.let { it.start to it.end } },
+                        handColor = dialAccent,
+                        modifier = Modifier.at(stage.dial),
+                    )
+                }
                 // Over the dial, so its keys always take the touch where the two meet.
                 RingControls(
                     stage = stage,
@@ -550,7 +570,7 @@ private fun Modifier.at(spot: Spot): Modifier = this.offset(spot.x, spot.y).size
  * refracts, and the glass) are laid out from it, so they always agree. From the foot up: the dial,
  * the capsule, the song; the print takes what's left, at 4:5.
  */
-private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp) {
+private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int) {
     private val edge = Space.edge
     val close = Spot(edge, top + 6.dp, 44.dp, 44.dp)
     val film = Spot(w - edge - 44.dp, top + 6.dp, 44.dp, 44.dp)
@@ -561,10 +581,22 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp) {
     /** Centred between the keys either side: as far in on the left as the two keys reach on the right. */
     val heading = Spot(edge + 108.dp, top + 2.dp, w - (edge + 108.dp) * 2, 52.dp)
     val grabber = Spot(w / 2 - 36.dp, top + 2.dp, 72.dp, 16.dp)
-    private val radius = minOf((w - edge * 2) / 2, h * 0.2f)
+    private val radius = minOf((w - edge * 2) / 2, h * 0.2f) * when (style.coerceIn(0, 9)) {
+        1 -> 0.94f
+        2 -> 1.04f
+        3 -> 0.90f
+        4 -> 0.78f
+        5 -> 1.08f
+        6 -> 1.02f
+        else -> 1f
+    }
     val dial = Spot(w / 2 - radius - 14.dp, h - bottom - radius - 20.dp, (radius + 14.dp) * 2, radius + 20.dp)
     private val pivotY = h - bottom - 6.dp
-    val key = 52.dp
+    val key = when (style.coerceIn(0, 9)) {
+        4 -> 48.dp
+        5 -> 56.dp
+        else -> 52.dp
+    }
     val previous = Spot(w / 2 - radius * 0.47f - key / 2, pivotY - 36.dp - key / 2, key, key)
     val next = Spot(w / 2 + radius * 0.47f - key / 2, pivotY - 36.dp - key / 2, key, key)
 
@@ -599,9 +631,40 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp) {
     init {
         val areaTop = close.y + close.h + 16.dp
         val areaH = (song.y - 8.dp - areaTop).coerceAtLeast(120.dp)
-        val pw = minOf(w - 60.dp, areaH * 0.8f)
-        val ph = pw * 1.25f
-        print = Spot((w - pw) / 2, areaTop + (areaH - ph) / 2, pw, ph)
+        // Seven genuinely different artwork compositions, all measured against the available
+        // space so the controls keep their clear touch targets on short and tall phones.
+        val aspect = when (style.coerceIn(0, 6)) {
+            1 -> 0.94f  // near-square, left anchored
+            2 -> 0.72f  // tall portrait, right anchored
+            3 -> 1.08f  // wide editorial frame
+            4 -> 0.82f  // quiet, smaller portrait
+            5 -> 0.76f  // large artwork-led portrait
+            6 -> 0.86f  // Aurora's lifted portrait
+            else -> 0.80f
+        }
+        val widthFactor = when (style.coerceIn(0, 6)) {
+            1 -> 0.88f
+            2 -> 0.74f
+            3 -> 0.96f
+            4 -> 0.66f
+            5 -> 0.98f
+            6 -> 0.84f
+            else -> 1f
+        }
+        val pw = minOf((w - 60.dp) * widthFactor, areaH * aspect)
+        val ph = pw / aspect
+        val x = when (style.coerceIn(0, 6)) {
+            1 -> edge + 6.dp
+            2 -> w - edge - 6.dp - pw
+            else -> (w - pw) / 2
+        }
+        val y = when (style.coerceIn(0, 6)) {
+            4 -> areaTop + areaH - ph
+            5 -> areaTop
+            6 -> areaTop + (areaH - ph) * 0.62f
+            else -> areaTop + (areaH - ph) / 2
+        }
+        print = Spot(x, y, pw, ph)
         screen = Spot(0.dp, print.y, w, ph)
         cover = Spot(print.x, print.y + (ph - pw) / 2, pw, pw)
     }
@@ -706,6 +769,37 @@ private fun Drift(modifier: Modifier = Modifier, moving: Boolean = true, content
 }
 
 /** One key on the housing. */
+
+@Composable
+private fun PlayerControlKey(key: RingKey, accent: Color, size: androidx.compose.ui.unit.Dp) {
+    Box(
+        Modifier
+            .size(size)
+            .semantics { role = Role.Button; contentDescription = key.label }
+            .clip(CircleShape)
+            .quietClick(key.onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (key.primary) {
+            Box(
+                Modifier
+                    .size(size)
+                    .background(accent.copy(alpha = 0.13f), CircleShape)
+                    .border(1.dp, accent.copy(alpha = 0.34f), CircleShape),
+            )
+        }
+        Icon(
+            key.glyph,
+            size = if (key.primary) size * 0.46f else size * 0.38f,
+            color = when {
+                key.primary || key.on -> accent
+                key.dim -> Ink.Dim
+                else -> accent.copy(alpha = 0.78f)
+            },
+        )
+    }
+}
+
 private class RingKey(val glyph: Glyph, val label: String, val on: Boolean = false, val dim: Boolean = false, val primary: Boolean = false, val onClick: () -> Unit)
 
 /**
@@ -729,13 +823,15 @@ private fun RingControls(
 ) {
     val actions = LocalActions.current
     val playerStyle = LocalContainer.current.settings.playerStyle.collectAsStateWithLifecycle().value
-    // Keep the Now Playing controls in step with the selected mini-player finish.
+    // The selected appearance controls the full-screen player's accent and control finish.
     val accent = when (playerStyle) {
         1 -> Color(0xFFA9C7FF) // Apple-inspired cool silver-blue
         2 -> Color(0xFFB8E8FF) // frosted ice
         3 -> Color(0xFFC6A66A) // midnight luxury gold
         4 -> Color(0xFFD6D6D6) // minimal silver
         5 -> Color(0xFFD7A6FF) // artwork focus lilac
+        6 -> Color(0xFF9DEBFF) // Aurora Glass cyan
+        // Additional compositions keep Zephyr's own silver-white signal; materials do not rebrand it.
         else -> Ink.White
     }
     val playing = state.isPlaying || state.status == PlaybackStatus.BUFFERING || state.status == PlaybackStatus.LOADING
@@ -752,6 +848,159 @@ private fun RingControls(
         ) { actions.playback.cycleRepeat() },
         RingKey(Glyph.More, "More", onClick = onMore),
     )
+    // The presets change the control composition, not just its tint. Each branch keeps the
+    // same playback actions and touch targets, but gives them a different spatial hierarchy.
+    if (playerStyle == 1) {
+        Row(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            keys.forEach { key -> PlayerControlKey(key, accent, size = 42.dp) }
+        }
+        return
+    }
+    if (playerStyle == 3) {
+        Column(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.Bottom,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            keys.firstOrNull { it.primary }?.let { PlayerControlKey(it, accent, size = 62.dp) }
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                keys.filterNot { it.primary }.forEach { PlayerControlKey(it, accent, size = 42.dp) }
+            }
+        }
+        return
+    }
+    if (playerStyle == 2) {
+        Column(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.Bottom,
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                keys.take(3).forEach { PlayerControlKey(it, accent, size = 46.dp) }
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                keys.drop(3).forEach { PlayerControlKey(it, accent, size = if (it.primary) 58.dp else 46.dp) }
+            }
+        }
+        return
+    }
+    if (playerStyle == 5) {
+        Column(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 26.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.Bottom,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                keys.take(3).forEach { PlayerControlKey(it, accent, size = 44.dp) }
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                PlayerControlKey(keys[5], accent, size = 44.dp)
+                PlayerControlKey(keys[3], accent, size = 60.dp)
+                PlayerControlKey(keys[4], accent, size = 44.dp)
+            }
+            Spacer(Modifier.height(4.dp))
+            PlayerControlKey(keys[6], accent, size = 42.dp)
+        }
+        return
+    }
+    if (playerStyle == 4) {
+        Column(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.Bottom,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                keys.filterNot { it.primary }.forEach { PlayerControlKey(it, accent, size = 42.dp) }
+            }
+            Spacer(Modifier.height(10.dp))
+            keys.firstOrNull { it.primary }?.let { PlayerControlKey(it, accent, size = 62.dp) }
+        }
+        return
+    }
+    if (playerStyle == 6) {
+        Row(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                keys.take(3).forEach { PlayerControlKey(it, accent, size = 44.dp) }
+            }
+            keys.firstOrNull { it.primary }?.let { PlayerControlKey(it, accent, size = 62.dp) }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                keys.drop(4).forEach { PlayerControlKey(it, accent, size = 44.dp) }
+            }
+        }
+        return
+    }
+
+    // Three additional transport compositions. They reuse the same action model and
+    // accessible PlayerControlKey targets; only spatial hierarchy and material treatment differ.
+    if (playerStyle == 7) {
+        Row(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.075f))
+                .border(1.dp, Color.White.copy(alpha = 0.13f), CircleShape)
+                .padding(horizontal = 10.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PlayerControlKey(keys[0], accent, size = 40.dp)
+            PlayerControlKey(keys[1], accent, size = 40.dp)
+            PlayerControlKey(keys[2], accent, size = 40.dp)
+            PlayerControlKey(keys[3], accent, size = 58.dp)
+            PlayerControlKey(keys[4], accent, size = 40.dp)
+            PlayerControlKey(keys[5], accent, size = 40.dp)
+            PlayerControlKey(keys[6], accent, size = 40.dp)
+        }
+        return
+    }
+    if (playerStyle == 8) {
+        Column(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 22.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Bottom,
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                PlayerControlKey(keys[0], accent, size = 42.dp)
+                PlayerControlKey(keys[1], accent, size = 42.dp)
+                PlayerControlKey(keys[4], accent, size = 42.dp)
+                PlayerControlKey(keys[5], accent, size = 42.dp)
+                PlayerControlKey(keys[6], accent, size = 42.dp)
+            }
+            Spacer(Modifier.height(5.dp))
+            PlayerControlKey(keys[3], accent, size = 64.dp)
+        }
+        return
+    }
+    if (playerStyle == 9) {
+        Row(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                PlayerControlKey(keys[0], accent, size = 38.dp)
+                PlayerControlKey(keys[1], accent, size = 38.dp)
+            }
+            PlayerControlKey(keys[3], accent, size = 66.dp)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                PlayerControlKey(keys[2], accent, size = 38.dp)
+                PlayerControlKey(keys[4], accent, size = 38.dp)
+                PlayerControlKey(keys[5], accent, size = 38.dp)
+                PlayerControlKey(keys[6], accent, size = 38.dp)
+            }
+        }
+        return
+    }
+
     val reach = stage.ringReach
     val slot = (PI.toFloat() - 2f * reach) / keys.size
     // Angles are measured from the right, upward, as on a dial; key i is centred at this one.

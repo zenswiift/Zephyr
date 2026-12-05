@@ -9,6 +9,15 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -16,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -136,6 +146,21 @@ fun LyricsStage(track: Track, pane: DragState, following: androidx.compose.runti
         when (words) {
             Words.Waiting -> GridDots(Modifier.align(Alignment.Center))
             is Words.Timed -> when {
+                style in 3..8 -> {
+                    val lines = remember(words.lines, shownGlosses) {
+                        if (shownGlosses.isEmpty()) words.lines
+                        else words.lines.mapIndexed { i, line ->
+                            shownGlosses.getOrNull(i)?.let { line.copy(text = it, words = emptyList(), background = null) } ?: line
+                        }
+                    }
+                    NewLyrics(
+                        style = style,
+                        lines = lines,
+                        positionMs = position.value,
+                        onSeek = { container.playback.seekTo(it) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
                 asLine -> {
                     // The hand writes Latin letters: in another script, it writes the words as they're read.
                     val lines = remember(words.lines, shownGlosses) {
@@ -203,6 +228,148 @@ fun LyricsStage(track: Track, pane: DragState, following: androidx.compose.runti
         }
         if (credit != null) {
             Txt(credit, Type.Label, color = Ink.Dim, upper = true, modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility).padding(bottom = 18.dp))
+        }
+    }
+}
+
+
+/**
+ * Six additional ways to read the same timed words. Every layout follows the current line and
+ * lights words from WordTiming's provider or estimated timestamps; tapping a line seeks the song.
+ */
+@Composable
+private fun NewLyrics(
+    style: Int,
+    lines: List<LyricsLine>,
+    positionMs: Long,
+    onSeek: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val readable = remember(lines) { lines.filter { it.text.isNotBlank() } }
+    if (readable.isEmpty()) return
+    val active = readable.indexOfLast { it.startMs <= positionMs }.coerceIn(0, readable.lastIndex)
+    val listState = rememberLazyListState()
+
+    if (style == 4 || style == 6 || style == 8) {
+        val previous = readable.getOrNull(active - 1)
+        val current = readable[active]
+        val next = readable.getOrNull(active + 1)
+        Column(
+            modifier = modifier.padding(horizontal = 30.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+        ) {
+            if (style == 4) {
+                previous?.let {
+                    TimedWords(it, readable.getOrNull(active)?.startMs, positionMs, false, style, onSeek,
+                        Modifier.fillMaxWidth().padding(bottom = 34.dp))
+                }
+                TimedWords(current, readable.getOrNull(active + 1)?.startMs, positionMs, true, style, onSeek,
+                    Modifier.fillMaxWidth())
+                next?.let {
+                    TimedWords(it, readable.getOrNull(active + 2)?.startMs, positionMs, false, style, onSeek,
+                        Modifier.fillMaxWidth().padding(top = 34.dp))
+                }
+            } else if (style == 6) {
+                Txt("NOW SINGING", Type.Label, color = Ink.Grey, upper = true)
+                Spacer(Modifier.height(22.dp))
+                TimedWords(current, next?.startMs, positionMs, true, style, onSeek, Modifier.fillMaxWidth())
+                Spacer(Modifier.height(22.dp))
+                next?.let { Txt(it.text, Type.Body, color = Ink.Dim, align = TextAlign.Center, maxLines = 2) }
+                previous?.let { Txt(it.text, Type.Meta, color = Ink.Grey.copy(alpha = 0.55f), align = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 16.dp)) }
+            } else {
+                // Margin Notes: the live phrase sits in a quiet editorial column, with adjacent
+                // phrases treated as marginal context rather than a second karaoke stage.
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                    Box(Modifier.width(2.dp).height(116.dp).background(Ink.White.copy(alpha = 0.55f), RoundedCornerShape(2.dp)))
+                    Spacer(Modifier.width(18.dp))
+                    Column(Modifier.weight(1f)) {
+                        Txt("VERSE  ${active + 1}", Type.Label, color = Ink.Grey, upper = true)
+                        Spacer(Modifier.height(14.dp))
+                        TimedWords(current, next?.startMs, positionMs, true, style, onSeek, Modifier.fillMaxWidth())
+                        next?.let {
+                            Spacer(Modifier.height(18.dp))
+                            Txt(it.text, Type.Meta, color = Ink.Dim, maxLines = 2)
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
+
+    LaunchedEffect(active, style) {
+        if (active >= 0) listState.animateScrollToItem(active)
+    }
+    LazyColumn(
+        state = listState,
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 26.dp, vertical = 170.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(
+            when (style) { 5 -> 18.dp; 7 -> 28.dp; else -> 36.dp },
+        ),
+    ) {
+        itemsIndexed(readable) { index, line ->
+            val focused = index == active
+            val nextStart = readable.getOrNull(index + 1)?.startMs
+            when (style) {
+                5 -> Box(
+                    Modifier.fillMaxWidth()
+                        .background(if (focused) Ink.White.copy(alpha = 0.075f) else Color.Transparent, RoundedCornerShape(20.dp))
+                        .padding(horizontal = 18.dp, vertical = 20.dp),
+                ) {
+                    TimedWords(line, nextStart, positionMs, focused, style, onSeek, Modifier.fillMaxWidth())
+                }
+                7 -> Column(Modifier.fillMaxWidth().clickable { onSeek(line.startMs) }) {
+                    if (focused) Txt("CURRENT VERSE", Type.Label, color = Ink.Grey, upper = true, modifier = Modifier.padding(bottom = 10.dp))
+                    TimedWords(line, nextStart, positionMs, focused, style, onSeek, Modifier.fillMaxWidth())
+                }
+                else -> TimedWords(line, nextStart, positionMs, focused, style, onSeek, Modifier.fillMaxWidth())
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimedWords(
+    line: LyricsLine,
+    nextStartMs: Long?,
+    positionMs: Long,
+    focused: Boolean,
+    style: Int,
+    onSeek: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val units = remember(line, nextStartMs) { WordTiming.units(line, nextStartMs) }
+    val activeWord = units.indexOfLast { it.startMs <= positionMs }
+    val fontSize = when (style) {
+        4 -> if (focused) 42 else 20
+        5 -> if (focused) 28 else 20
+        6 -> if (focused) 34 else 20
+        7, 8 -> if (focused) 30 else 21
+        else -> if (focused) 32 else 22
+    }
+    val horizontal = when (style) {
+        5, 7, 8 -> Arrangement.Start
+        else -> Arrangement.Center
+    }
+    FlowRow(
+        modifier = modifier.clickable { onSeek(line.startMs) },
+        horizontalArrangement = horizontal,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        units.forEachIndexed { index, unit ->
+            val color = when {
+                !focused -> if (line.startMs <= positionMs) Ink.Grey.copy(alpha = 0.65f) else Ink.Dim
+                index == activeWord -> Ink.White
+                index < activeWord -> Ink.White.copy(alpha = 0.78f)
+                else -> Ink.White.copy(alpha = 0.34f)
+            }
+            Txt(
+                unit.text,
+                Type.Title.copy(fontSize = fontSize.sp, lineHeight = (fontSize + 8).sp),
+                color = color,
+            )
         }
     }
 }

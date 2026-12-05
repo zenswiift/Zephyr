@@ -1,11 +1,22 @@
 # Changelog
 
-All notable changes to AETHER will be documented in this file.
+All notable changes to Zephyr will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-05
+
+### Added
+- Three new Now Playing transport compositions: Porcelain Glass, Mineral Glass and Warm Titanium, bringing the total to ten.
+- Margin Notes lyrics presentation, bringing the available lyrics presentations to nine.
+- Developer credit in About: Himanshu LEVI.
+
+### Changed
+- Zephyr stable release identity and Android 14 (API 34) minimum platform requirement.
+
 
 ## [3.1.0] - 2026-11-25
 

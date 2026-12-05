@@ -302,9 +302,13 @@ fun SettingsScreen() {
             Section("VI", "Now Playing") {
                 Choice(
                     title = "Player appearance",
-                    detail = "Choose the compact player's finish, artwork corners and progress colour, with matching light in Now Playing. Playback controls and the audio engine stay unchanged.",
-                    options = listOf("Zephyr glass", "Apple-inspired", "Frosted glass", "Midnight luxury", "Minimal", "Artwork focus"),
-                    selected = playerStyle.coerceIn(0, 5),
+                    detail = "Choose the full-screen Now Playing look. Presets change artwork framing, ambient light and controls; Apple-inspired uses a clean seek bar, Frosted glass uses a liquid-glass seek bar, and the other presets keep the radial dial.",
+                    options = listOf(
+                        "Zephyr glass", "Apple-inspired", "Frosted glass", "Midnight luxury",
+                        "Minimal", "Artwork focus", "Aurora Glass",
+                        "Porcelain Glass", "Mineral Glass", "Warm Titanium",
+                    ),
+                    selected = playerStyle.coerceIn(0, 9),
                     onSelect = { settings.setPlayerStyle(it) },
                 )
                 Toggle(
@@ -329,10 +333,10 @@ fun SettingsScreen() {
                 }
                 Choice(
                     title = "How lyrics are drawn",
-                    detail = "Verse sets the song as a page that's sung, each word lighting as it's sung; touch a line to go to it. Constellations sets each word as a star in a night sky. Line writes the song by hand, as one unbroken line.",
-                    options = listOf("Verse", "Constellations", "Line"),
-                    selected = when (lyricsStyle) { 2 -> 0; 1 -> 2; else -> 1 },
-                    onSelect = { settings.setLyricsStyle(when (it) { 0 -> 2; 2 -> 1; else -> 0 }) },
+                    detail = "Keep Verse, Constellations and Line, or choose six original timed layouts: Karaoke follows each sung word, Cinema centres the current phrase, Editorial stacks verses, Ribbon brings the live line forward, Pulse keeps the current verse in focus, and Margin Notes frames the live phrase as an editorial page.",
+                    options = listOf("Verse", "Constellations", "Line", "Karaoke", "Cinema", "Editorial", "Ribbon", "Pulse", "Margin Notes"),
+                    selected = when (lyricsStyle) { 2 -> 0; 1 -> 2; 0 -> 1; else -> lyricsStyle.coerceIn(3, 8) },
+                    onSelect = { settings.setLyricsStyle(when (it) { 0 -> 2; 1 -> 0; 2 -> 1; else -> it }) },
                 )
                 Toggle(
                     "Words in Latin letters",
@@ -433,7 +437,7 @@ fun SettingsScreen() {
             Section("XI", "About") {
                 Spacer(Modifier.height(16.dp))
                 Txt("Zephyr ${container.updates.version}", Type.TitleSmall)
-                Txt("Developer: Zephyr", Type.Meta, color = Ink.Grey)
+                Txt("Developer: Himanshu LEVI", Type.Meta, color = Ink.Grey)
                 // What went wrong last time Zephyr closed by itself: kept on the phone, sent only if you send it.
                 var crash by remember { mutableStateOf(app.aether.CrashNote.read(context)) }
                 crash?.let { note ->
