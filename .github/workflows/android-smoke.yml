@@ -29,7 +29,7 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: chmod +x gradlew && ./gradlew :app:assembleDebug --no-daemon
       - name: Install and launch on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
