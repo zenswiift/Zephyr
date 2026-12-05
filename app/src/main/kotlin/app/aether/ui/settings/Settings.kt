@@ -302,9 +302,9 @@ fun SettingsScreen() {
             Section("VI", "Now Playing") {
                 Choice(
                     title = "Player appearance",
-                    detail = "Choose the compact player's finish, artwork corners and progress colour, with matching light in Now Playing. Playback controls and the audio engine stay unchanged.",
-                    options = listOf("Zephyr glass", "Apple-inspired", "Frosted glass", "Midnight luxury", "Minimal", "Artwork focus"),
-                    selected = playerStyle.coerceIn(0, 5),
+                    detail = "Choose one of seven compact-player finishes. Aurora Glass adds a cool, music-led glass gradient and a fine luminous rim; the same accent carries into Now Playing. Playback controls and the audio engine stay unchanged.",
+                    options = listOf("Zephyr glass", "Apple-inspired", "Frosted glass", "Midnight luxury", "Minimal", "Artwork focus", "Aurora Glass"),
+                    selected = playerStyle.coerceIn(0, 6),
                     onSelect = { settings.setPlayerStyle(it) },
                 )
                 Toggle(
