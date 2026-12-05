@@ -3,6 +3,9 @@
 package app.aether.ui.lyrics
 
 import app.aether.ui.player.isVideo
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -359,16 +362,26 @@ private fun TimedWords(
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         units.forEachIndexed { index, unit ->
-            val color = when {
+            val targetColor = when {
                 !focused -> if (line.startMs <= positionMs) Ink.Grey.copy(alpha = 0.65f) else Ink.Dim
                 index == activeWord -> Ink.White
                 index < activeWord -> Ink.White.copy(alpha = 0.78f)
                 else -> Ink.White.copy(alpha = 0.34f)
             }
+            val wordColor by animateColorAsState(
+                targetValue = targetColor,
+                animationSpec = spring(stiffness = 520f, dampingRatio = 0.82f),
+                label = "lyric-word-color",
+            )
+            val emphasis by animateFloatAsState(
+                targetValue = if (focused && index == activeWord) 1.045f else 1f,
+                animationSpec = spring(stiffness = 560f, dampingRatio = 0.78f),
+                label = "lyric-word-emphasis",
+            )
             Txt(
                 unit.text,
-                Type.Title.copy(fontSize = fontSize.sp, lineHeight = (fontSize + 8).sp),
-                color = color,
+                Type.Title.copy(fontSize = (fontSize * emphasis).sp, lineHeight = (fontSize + 8).sp),
+                color = wordColor,
             )
         }
     }
