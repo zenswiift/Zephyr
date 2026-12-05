@@ -1,4 +1,4 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
 package app.aether
 
@@ -18,16 +18,16 @@ import kotlinx.coroutines.withTimeoutOrNull
  * Debug builds only: playlist sync checked live against the signed-in account, step by step, through the
  * real [PlaylistSync] (`adb logcat -s AetherSyncCheck`). It uses five YouTube Music songs from the queue.
  *
- * - `--es aether.debug synccheck`: makes "AETHER sync test" here, syncs it (so it's made in the account,
+ * - `--es aether.debug synccheck`: makes "Zephyr sync test" here, syncs it (so it's made in the account,
  *   private), then adds, removes and renames on each side in turn, and turns its sync off. Left as it is
  *   to be looked at.
- * - `--es aether.debug syncclean`: deletes "AETHER sync test" from the account and from here.
+ * - `--es aether.debug syncclean`: deletes "Zephyr sync test" from the account and from here.
  * - `--es aether.debug likecheck`: likes a song the account hasn't liked, then unlikes it. This phone's
  *   own Liked songs aren't touched.
  */
 object SyncCheck {
     private const val TAG = "AetherSyncCheck"
-    private const val NAME = "AETHER sync test"
+    private const val NAME = "Zephyr sync test"
 
     fun handle(intent: Intent?, container: Container, context: android.content.Context) {
         when (intent?.getStringExtra("aether.debug")) {
