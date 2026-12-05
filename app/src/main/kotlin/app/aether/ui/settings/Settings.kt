@@ -302,7 +302,7 @@ fun SettingsScreen() {
             Section("VI", "Now Playing") {
                 Choice(
                     title = "Player appearance",
-                    detail = "Choose the look of the full-screen Now Playing experience. Each finish changes its ambient light and control accents while keeping lyrics, artwork, playback controls and the audio engine intact. Aurora Glass brings cool cyan light with a violet edge.",
+                    detail = "Choose a full-screen Now Playing composition. Presets change the artwork framing and placement as well as ambient light and control accents; playback and the audio engine stay the same.",
                     options = listOf("Zephyr glass", "Apple-inspired", "Frosted glass", "Midnight luxury", "Minimal", "Artwork focus", "Aurora Glass"),
                     selected = playerStyle.coerceIn(0, 6),
                     onSelect = { settings.setPlayerStyle(it) },
