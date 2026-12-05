@@ -346,11 +346,11 @@ private fun TimedWords(
         4 -> if (focused) 42 else 20
         5 -> if (focused) 28 else 20
         6 -> if (focused) 34 else 20
-        7 -> if (focused) 30 else 21
+        7, 8 -> if (focused) 30 else 21
         else -> if (focused) 32 else 22
     }
     val horizontal = when (style) {
-        5, 7 -> Arrangement.Start
+        5, 7, 8 -> Arrangement.Start
         else -> Arrangement.Center
     }
     FlowRow(
