@@ -58,18 +58,33 @@ jobs:
             echo "AETHER_KEY_ALIAS=$KEY_ALIAS"
             echo "AETHER_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
+      - name: Run unit tests and Android lint
+        run: ./gradlew testDebugUnitTest :app:lintDebug --no-daemon --stacktrace
       - name: Build signed release APK
         run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
       - name: Verify signature and prepare release asset
         id: apk
         shell: bash
+        env:
+          EXPECTED_CERT_SHA256: ${{ secrets.ZEPHYR_CERT_SHA256 }}
         run: |
           set -euo pipefail
+          if [[ -z "$EXPECTED_CERT_SHA256" ]]; then
+            echo "Missing GitHub Actions secret: ZEPHYR_CERT_SHA256"
+            exit 1
+          fi
           source_apk="app/build/outputs/apk/release/app-release.apk"
           test -s "$source_apk"
           apksigner_path="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -x "$apksigner_path"
-          "$apksigner_path" verify --verbose --print-certs "$source_apk"
+          verification="$("$apksigner_path" verify --verbose --print-certs "$source_apk" 2>&1)"
+          printf '%s\n' "$verification"
+          actual="$(printf '%s\n' "$verification" | awk -F': ' '/certificate SHA-256 digest:/ {print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          expected="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          if [[ -z "$actual" || "$actual" != "$expected" ]]; then
+            echo "Release signing certificate does not match ZEPHYR_CERT_SHA256."
+            exit 1
+          fi
           mkdir -p dist
           apk="dist/Zephyr.${GITHUB_REF_NAME}.apk"
           cp "$source_apk" "$apk"
