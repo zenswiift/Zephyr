@@ -705,7 +705,15 @@ private fun RingControls(
 ) {
     val actions = LocalActions.current
     val playerStyle = LocalContainer.current.settings.playerStyle.collectAsStateWithLifecycle().value
-    val accent = if (playerStyle == 3) Color(0xFFC6A66A) else Ink.White
+    // Keep the Now Playing controls in step with the selected mini-player finish.
+    val accent = when (playerStyle) {
+        1 -> Color(0xFFA9C7FF) // Apple-inspired cool silver-blue
+        2 -> Color(0xFFB8E8FF) // frosted ice
+        3 -> Color(0xFFC6A66A) // midnight luxury gold
+        4 -> Color(0xFFD6D6D6) // minimal silver
+        5 -> Color(0xFFD7A6FF) // artwork focus lilac
+        else -> Ink.White
+    }
     val playing = state.isPlaying || state.status == PlaybackStatus.BUFFERING || state.status == PlaybackStatus.LOADING
     val keys = listOf(
         RingKey(Glyph.Shuffle, if (state.shuffle) "Shuffle on" else "Shuffle off", on = state.shuffle) { actions.playback.setShuffle(!state.shuffle) },
