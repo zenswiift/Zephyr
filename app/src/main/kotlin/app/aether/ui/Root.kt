@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -114,6 +115,8 @@ fun AetherRoot(container: Container, playBoot: Boolean, systemReducesMotion: Boo
     val reduce = reducePref || systemReducesMotion
     val onboarded by container.settings.onboarded.collectAsStateWithLifecycle()
     val simpleGlass by container.settings.simpleGlass.collectAsStateWithLifecycle()
+    val lightTheme by container.settings.lightTheme.collectAsStateWithLifecycle()
+    SideEffect { Ink.setLightTheme(lightTheme) }
     val haptics = remember(view) { Haptics(view) { container.settings.haptics.value } }
     val scope = rememberCoroutineScope()
     val arrival = remember { Arrival().apply { if (playBoot) cornerAlpha = 0f } }
