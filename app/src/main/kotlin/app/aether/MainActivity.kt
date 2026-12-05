@@ -29,7 +29,8 @@ class MainActivity : ComponentActivity() {
         val container = (application as AetherApp).container
         container.playback.connect()
         // The boot film plays on a cold start only: not when the activity is recreated.
-        val coldStart = savedInstanceState == null && !booted
+        // Zephyr opens straight onto the room: there is no film to wait through.
+        val coldStart = false
         booted = true
         val systemReducesMotion = SystemSettings.Global.getFloat(contentResolver, SystemSettings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         // Debug builds only: `--es aether.preview welcome` shows the welcome again without touching
@@ -182,8 +183,8 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Auto smooth. Once the opening has settled (ten seconds), the frames are counted in windows of two
-     * seconds. When more than a third of a window's frames miss the 60 frames a second mark, for three
+     * Auto smooth. Once the opening has settled (six seconds), the frames are counted in windows of a
+     * second and a half. When 30 in 100 of a window's frames miss the 60 frames a second mark, for two
      * windows running, the app softens itself one step (see Smoothness). Counting against 60 even on a
      * 90 Hz screen, so a steady 60 is not taken for trouble. A still screen draws no frames and counts for nothing.
      */
@@ -194,7 +195,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         val thread = android.os.HandlerThread("auto-smooth").also { it.start() }
-        val warmUntil = System.nanoTime() + 10_000_000_000L
+        val warmUntil = System.nanoTime() + 6_000_000_000L
         var frames = 0
         var late = 0
         var bad = 0
@@ -206,9 +207,9 @@ class MainActivity : ComponentActivity() {
             } else {
                 frames++
                 if (metrics.getMetric(android.view.FrameMetrics.TOTAL_DURATION) > 16_700_000L) late++
-                if (now - since >= 2_000_000_000L) {
-                    bad = if (frames >= 30 && late * 100 / frames >= 35) bad + 1 else 0
-                    if (bad >= 3 && Smoothness.stepDown()) {
+                if (now - since >= 1_500_000_000L) {
+                    bad = if (frames >= 20 && late * 100 / frames >= 30) bad + 1 else 0
+                    if (bad >= 2 && Smoothness.stepDown()) {
                         bad = 0
                         runOnUiThread {
                             android.widget.Toast.makeText(this, "Smoother mode on", android.widget.Toast.LENGTH_SHORT).show()

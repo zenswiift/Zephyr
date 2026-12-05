@@ -106,8 +106,6 @@ fun SettingsScreen() {
     val playerStyle by settings.playerStyle.collectAsStateWithLifecycle()
     val simpleGlass by settings.simpleGlass.collectAsStateWithLifecycle()
     val lightTheme by settings.lightTheme.collectAsStateWithLifecycle()
-    val autoSmooth by settings.autoSmooth.collectAsStateWithLifecycle()
-    val lock60 by settings.lock60.collectAsStateWithLifecycle()
     val perfMeter by settings.perfMeter.collectAsStateWithLifecycle()
     val timedLyrics by settings.timedLyrics.collectAsStateWithLifecycle()
     val artistArt by settings.artistArt.collectAsStateWithLifecycle()
@@ -294,8 +292,6 @@ fun SettingsScreen() {
                     onSelect = { settings.setSimpleGlass(it == 0) },
                 )
                 Toggle("Light theme", "A bright, paper-like palette throughout the app. Turn it off to return to the original dark room.", lightTheme) { settings.setLightTheme(!lightTheme) }
-                Toggle("Auto smooth", "If the phone can't keep up, Zephyr softens itself a step at a time: Simple glass and a steady 60 frames, then calmer motion. Nothing is switched off for good; every opening starts at full again.", autoSmooth) { settings.setAutoSmooth(!autoSmooth) }
-                Toggle("60 FPS lock", "Holds the screen to 60 frames a second. A steady 60 feels smoother than a 90 that stutters, and the phone runs cooler.", lock60) { settings.setLock60(!lock60) }
                 Toggle("Performance meter", "A small box on screen: frames a second, how many came late, and how long the processor and the graphics took on each.", perfMeter) { settings.setPerfMeter(!perfMeter) }
             }
         }

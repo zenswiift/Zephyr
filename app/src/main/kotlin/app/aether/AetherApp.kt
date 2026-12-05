@@ -295,8 +295,11 @@ class AetherApp : Application(), PlaybackEnvironment, SingletonImageLoader.Facto
         container.accountPlaylists.start()
         // Casting: the TVs on this Wi-Fi can be listed from the first screen, and AETHER's own receiver is
         // kept told what's playing.
-        app.aether.player.cast.CastController.ensureStarted(this)
-        app.aether.cast.CastStage(this, container).start(container.scope)
+        // Casting starts a moment after the first screen, so it is not in the way of opening.
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            app.aether.player.cast.CastController.ensureStarted(this)
+            app.aether.cast.CastStage(this, container).start(container.scope)
+        }, 1_500L)
     }
 
     /**
