@@ -344,6 +344,10 @@ class Settings(context: Context) {
     private val _playerStyle = MutableStateFlow(prefs.getInt(PLAYER_STYLE, 0).coerceIn(0, 2))
     val playerStyle: StateFlow<Int> = _playerStyle.asStateFlow()
 
+    private val _lightTheme = flag(LIGHT_THEME, false)
+    val lightTheme: StateFlow<Boolean> = _lightTheme.asStateFlow()
+    fun setLightTheme(on: Boolean) = set(LIGHT_THEME, on, _lightTheme)
+
     private val _simpleGlass = flag(SIMPLE_GLASS, true)
     val simpleGlass: StateFlow<Boolean> = _simpleGlass.asStateFlow()
 
@@ -488,6 +492,7 @@ class Settings(context: Context) {
         const val REDUCE_MOTION = "reduce_motion"
         const val EFFICIENT = "efficient"
         const val SIMPLE_GLASS = "simple_glass"
+        const val LIGHT_THEME = "light_theme"
         const val PLAYER_STYLE = "player_style"
         const val LOCK_60 = "lock_60"
         const val PERF_METER = "perf_meter"
