@@ -214,7 +214,11 @@ class MainActivity : ComponentActivity() {
         var since = System.nanoTime()
         val listener = android.view.Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
             val t = metrics.getMetric(android.view.FrameMetrics.TOTAL_DURATION)
-            val g = metrics.getMetric(android.view.FrameMetrics.GPU_DURATION)
+            val g = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                metrics.getMetric(android.view.FrameMetrics.GPU_DURATION)
+            } else {
+                0L
+            }
             frames++
             total += t
             gpu += g
@@ -230,7 +234,8 @@ class MainActivity : ComponentActivity() {
             if (now - since >= 1_000_000_000L) {
                 fun ms(sum: Long) = String.format(java.util.Locale.US, "%.1f", sum / frames / 1e6)
                 val worst = String.format(java.util.Locale.US, "%.0f", gpuMax / 1e6)
-                val text = "${hz.toInt()} Hz   $frames fps   late ${late * 100 / frames}%\n" +
+                val text = "${hz.toInt()} Hz   $frames fps   late ${late * 100 / frames}%
+" +
                     "total ${ms(total)}  ui ${ms(ui)}  gpu ${ms(gpu)} (max $worst) ms"
                 view.post { view.text = text }
                 frames = 0
