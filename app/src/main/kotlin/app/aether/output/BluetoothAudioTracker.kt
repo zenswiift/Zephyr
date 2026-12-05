@@ -319,6 +319,7 @@ class BluetoothAudioTracker(private val context: Context) {
     }
 
     @androidx.annotation.RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    @Suppress("DEPRECATION") // codecType remains the fallback for standard codecs on API 33–34.
     internal fun parseCodecConfigTyped(
         codecConfig: android.bluetooth.BluetoothCodecConfig,
         deviceName: String,
@@ -428,13 +429,13 @@ class BluetoothAudioTracker(private val context: Context) {
         const val EXTRA_CODEC_STATUS = "android.bluetooth.extra.CODEC_STATUS"
 
         // BluetoothCodecConfig Codec Types
-        const val SOURCE_CODEC_TYPE_SBC = 0
-        const val SOURCE_CODEC_TYPE_AAC = 1
-        const val SOURCE_CODEC_TYPE_APTX = 2
-        const val SOURCE_CODEC_TYPE_APTX_HD = 3
-        const val SOURCE_CODEC_TYPE_LDAC = 4
-        const val SOURCE_CODEC_TYPE_LC3 = 5
-        const val SOURCE_CODEC_TYPE_OPUS = 6
+        const val SOURCE_CODEC_TYPE_SBC = android.bluetooth.BluetoothCodecConfig.SOURCE_CODEC_TYPE_SBC
+        const val SOURCE_CODEC_TYPE_AAC = android.bluetooth.BluetoothCodecConfig.SOURCE_CODEC_TYPE_AAC
+        const val SOURCE_CODEC_TYPE_APTX = android.bluetooth.BluetoothCodecConfig.SOURCE_CODEC_TYPE_APTX
+        const val SOURCE_CODEC_TYPE_APTX_HD = android.bluetooth.BluetoothCodecConfig.SOURCE_CODEC_TYPE_APTX_HD
+        const val SOURCE_CODEC_TYPE_LDAC = android.bluetooth.BluetoothCodecConfig.SOURCE_CODEC_TYPE_LDAC
+        const val SOURCE_CODEC_TYPE_LC3 = android.bluetooth.BluetoothCodecConfig.SOURCE_CODEC_TYPE_LC3
+        const val SOURCE_CODEC_TYPE_OPUS = android.bluetooth.BluetoothCodecConfig.SOURCE_CODEC_TYPE_OPUS
 
         fun mapCodecType(type: Int): String = when (type) {
             SOURCE_CODEC_TYPE_SBC -> "SBC"
