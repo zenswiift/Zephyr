@@ -305,6 +305,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                     3 -> Color(0xFFC6A66A)
                     4 -> Color(0xFFB8B8B8)
                     5 -> Color(0xFFB58AE8)
+                    6 -> Color(0xFF36BFE5)
                     else -> Color.Transparent
                 }
                 if (playerStyle != 0) Box(
@@ -737,6 +738,7 @@ private fun RingControls(
         3 -> Color(0xFFC6A66A) // midnight luxury gold
         4 -> Color(0xFFD6D6D6) // minimal silver
         5 -> Color(0xFFD7A6FF) // artwork focus lilac
+        6 -> Color(0xFF9DEBFF) // Aurora Glass cyan
         else -> Ink.White
     }
     val playing = state.isPlaying || state.status == PlaybackStatus.BUFFERING || state.status == PlaybackStatus.LOADING
