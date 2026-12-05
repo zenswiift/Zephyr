@@ -29,7 +29,7 @@ The tag-triggered release workflow needs these repository Actions secrets:
 - `ZEPHYR_CERT_SHA256`: expected signing-certificate SHA-256 fingerprint (hex, colons optional).
 
 Add them under **Settings → Secrets and variables → Actions**. Encode the existing keystore
-locally (for example, `base64 -w 0 path/to/keystore.p12` on Linux); never paste the keystore,
+locally (for example, `base64 -w 0 path/to/keystore.p12` on Linux). Obtain the fingerprint with\n`keytool -list -v -keystore path/to/keystore.p12 -alias aether` and copy its SHA-256 value into\n`ZEPHYR_CERT_SHA256`. Never paste the keystore,
 private key, or passwords into chat, issues, commits, or workflow logs. The workflow writes the
 keystore only into the runner's temporary directory, verifies the resulting APK signature, and
 publishes only after a version tag is pushed. If a secret is missing, it stops before building.
