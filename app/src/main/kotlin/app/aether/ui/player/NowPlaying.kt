@@ -831,6 +831,9 @@ private fun RingControls(
         4 -> Color(0xFFD6D6D6) // minimal silver
         5 -> Color(0xFFD7A6FF) // artwork focus lilac
         6 -> Color(0xFF9DEBFF) // Aurora Glass cyan
+        7 -> Color(0xFFE5E8ED) // porcelain glass
+        8 -> Color(0xFFB9D6D0) // mineral glass
+        9 -> Color(0xFFD8C7AA) // warm titanium
         else -> Ink.White
     }
     val playing = state.isPlaying || state.status == PlaybackStatus.BUFFERING || state.status == PlaybackStatus.LOADING
@@ -934,6 +937,67 @@ private fun RingControls(
             keys.firstOrNull { it.primary }?.let { PlayerControlKey(it, accent, size = 62.dp) }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 keys.drop(4).forEach { PlayerControlKey(it, accent, size = 44.dp) }
+            }
+        }
+        return
+    }
+
+    // Three additional transport compositions. They reuse the same action model and
+    // accessible PlayerControlKey targets; only spatial hierarchy and material treatment differ.
+    if (playerStyle == 7) {
+        Row(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.075f))
+                .border(1.dp, Color.White.copy(alpha = 0.13f), CircleShape)
+                .padding(horizontal = 10.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PlayerControlKey(keys[0], accent, size = 40.dp)
+            PlayerControlKey(keys[1], accent, size = 40.dp)
+            PlayerControlKey(keys[2], accent, size = 40.dp)
+            PlayerControlKey(keys[3], accent, size = 58.dp)
+            PlayerControlKey(keys[4], accent, size = 40.dp)
+            PlayerControlKey(keys[5], accent, size = 40.dp)
+            PlayerControlKey(keys[6], accent, size = 40.dp)
+        }
+        return
+    }
+    if (playerStyle == 8) {
+        Column(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 22.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Bottom,
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                PlayerControlKey(keys[0], accent, size = 42.dp)
+                PlayerControlKey(keys[1], accent, size = 42.dp)
+                PlayerControlKey(keys[4], accent, size = 42.dp)
+                PlayerControlKey(keys[5], accent, size = 42.dp)
+                PlayerControlKey(keys[6], accent, size = 42.dp)
+            }
+            Spacer(Modifier.height(5.dp))
+            PlayerControlKey(keys[3], accent, size = 64.dp)
+        }
+        return
+    }
+    if (playerStyle == 9) {
+        Row(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                PlayerControlKey(keys[0], accent, size = 38.dp)
+                PlayerControlKey(keys[1], accent, size = 38.dp)
+            }
+            PlayerControlKey(keys[3], accent, size = 66.dp)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                PlayerControlKey(keys[2], accent, size = 38.dp)
+                PlayerControlKey(keys[4], accent, size = 38.dp)
+                PlayerControlKey(keys[5], accent, size = 38.dp)
+                PlayerControlKey(keys[6], accent, size = 38.dp)
             }
         }
         return
