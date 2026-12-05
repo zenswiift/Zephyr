@@ -7,7 +7,7 @@ the application ID, signing key and update path are migrated together.
 ## The signing key
 
 The existing PKCS12 keystore (RSA 4096, alias `aether`, valid 10,000 days) lives outside the repo,
-in `%USERPROFILE%\\.aether-release\\`, with its passwords in `keystore.properties` beside it.
+in `%USERPROFILE%\.aether-release\`, with its passwords in `keystore.properties` beside it.
 A copy of that file sits in the project root, which git ignores. `app/build.gradle.kts` reads it,
 or the legacy `AETHER_KEYSTORE_FILE`, `AETHER_KEYSTORE_PASSWORD`, `AETHER_KEY_ALIAS` and
 `AETHER_KEY_PASSWORD` environment variables. Without either source, the release APK is built
