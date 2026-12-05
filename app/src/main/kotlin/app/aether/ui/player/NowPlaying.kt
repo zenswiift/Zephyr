@@ -703,7 +703,9 @@ private fun RingControls(
     onMore: () -> Unit,
     pullUp: Modifier,
 ) {
-    val actions = LocalActions.current\n    val playerStyle = LocalContainer.current.settings.playerStyle.collectAsStateWithLifecycle().value\n    val accent = if (playerStyle == 3) Color(0xFFC6A66A) else Ink.White
+    val actions = LocalActions.current
+    val playerStyle = LocalContainer.current.settings.playerStyle.collectAsStateWithLifecycle().value
+    val accent = if (playerStyle == 3) Color(0xFFC6A66A) else Ink.White
     val playing = state.isPlaying || state.status == PlaybackStatus.BUFFERING || state.status == PlaybackStatus.LOADING
     val keys = listOf(
         RingKey(Glyph.Shuffle, if (state.shuffle) "Shuffle on" else "Shuffle off", on = state.shuffle) { actions.playback.setShuffle(!state.shuffle) },
