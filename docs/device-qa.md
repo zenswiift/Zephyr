@@ -1,4 +1,4 @@
-# Zephyr pre-release device QA
+# Zephyr v1.0.0 release QA
 
 CI green means the code compiles, unit tests pass, and the app launches on the emulator
 matrix. It does **not** prove real-device audio quality, Bluetooth behavior, background
@@ -47,12 +47,12 @@ version, and result for every case.
   accurately reports queued/paused work and that a later app/service start resumes it.
 - Check low-storage and failed-download behavior; ensure a failed item can be retried.
 
-### Now Playing redesign (feature/aurora-glass-player)
+### Now Playing redesign (feature/zephyr-refinement)
 
-- Open full-screen Now Playing and select each of the seven appearance presets; verify artwork framing, ambient treatment and controls remain within the screen.
+- Open full-screen Now Playing and select each of the ten appearance presets; verify artwork framing, ambient treatment and controls remain within the screen.
 - Exercise every playback control in every preset: previous, play/pause, next, shuffle, repeat and More.
 - Test both clean and Liquid Glass seek bars by dragging and tapping; confirm playback seeks to the expected position.
-- Switch through all eight lyric styles: Verse, Constellations, Line, Karaoke, Cinema, Editorial, Ribbon and Pulse.
+- Switch through all nine lyric styles: Verse, Constellations, Line, Karaoke, Cinema, Editorial, Ribbon, Pulse and Margin Notes.
 - With timed lyrics available, confirm the active line follows playback, sung-word highlighting advances, and tapping a line seeks to its timestamp.
 - Check lyrics with missing/estimated word timings, long lines, non-Latin scripts and no lyrics available.
 - Pull the lyrics sheet up/down and return to Now Playing; confirm gestures do not trigger unintended playback controls.
