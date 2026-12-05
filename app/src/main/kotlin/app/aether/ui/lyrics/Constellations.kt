@@ -3,6 +3,9 @@
 package app.aether.ui.lyrics
 
 import app.aether.ui.player.isVideo
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -45,6 +48,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
@@ -146,7 +150,7 @@ fun LyricsStage(track: Track, pane: DragState, following: androidx.compose.runti
         when (words) {
             Words.Waiting -> GridDots(Modifier.align(Alignment.Center))
             is Words.Timed -> when {
-                style in 3..8 -> {
+                style in 3..10 -> {
                     val lines = remember(words.lines, shownGlosses) {
                         if (shownGlosses.isEmpty()) words.lines
                         else words.lines.mapIndexed { i, line ->
@@ -250,6 +254,76 @@ private fun NewLyrics(
     val active = readable.indexOfLast { it.startMs <= positionMs }.coerceIn(0, readable.lastIndex)
     val listState = rememberLazyListState()
 
+    if (style == 9 || style == 10) {
+        val previous = readable.getOrNull(active - 1)
+        val current = readable[active]
+        val next = readable.getOrNull(active + 1)
+        if (style == 9) {
+            // Living World: the lyric page sits inside a quiet, shifting field of light;
+            // the active phrase is brought forward without sacrificing readable contrast.
+            Box(
+                modifier = modifier.background(
+                    Brush.radialGradient(
+                        listOf(Color(0xFF28456B).copy(alpha = 0.42f), Color(0xFF111A2D).copy(alpha = 0.22f), Color.Transparent),
+                    ),
+                ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    previous?.let { TimedWords(it, current.startMs, positionMs, false, 9, onSeek, Modifier.fillMaxWidth().padding(bottom = 30.dp)) }
+                    Box(
+                        Modifier.fillMaxWidth()
+                            .background(Brush.horizontalGradient(listOf(Color(0xFF91C8FF).copy(alpha = 0.10f), Color(0xFFB7A0FF).copy(alpha = 0.14f), Color(0xFF91C8FF).copy(alpha = 0.10f))), RoundedCornerShape(26.dp))
+                            .padding(horizontal = 18.dp, vertical = 24.dp),
+                    ) {
+                        TimedWords(current, next?.startMs, positionMs, true, 9, onSeek, Modifier.fillMaxWidth())
+                    }
+                    next?.let { TimedWords(it, readable.getOrNull(active + 2)?.startMs, positionMs, false, 9, onSeek, Modifier.fillMaxWidth().padding(top = 30.dp)) }
+                }
+            }
+        } else {
+            // Lyric Architecture: each timed line occupies its own spatial plane, with the
+            // current line lifted above the receding lines like a sculpted typographic structure.
+            LazyColumn(
+                state = listState,
+                modifier = modifier,
+                contentPadding = PaddingValues(horizontal = 26.dp, vertical = 150.dp),
+                verticalArrangement = Arrangement.spacedBy(22.dp),
+            ) {
+                itemsIndexed(readable) { index, line ->
+                    val focused = index == active
+                    val depth = if (focused) 1f else 0.72f
+                    Box(
+                        Modifier.fillMaxWidth()
+                            .graphicsLayer {
+                                translationZ = if (focused) 24.dp.toPx() else -8.dp.toPx()
+                                rotationX = if (focused) 0f else 7f
+                                scaleX = depth
+                                scaleY = depth
+                                cameraDistance = 22f * density
+                                alpha = if (focused) 1f else 0.48f
+                            }
+                            .background(
+                                if (focused) Brush.horizontalGradient(listOf(Color(0xFF263D58).copy(alpha = 0.78f), Color(0xFF171D2B).copy(alpha = 0.70f)))
+                                else Brush.horizontalGradient(listOf(Color(0xFF202735).copy(alpha = 0.24f), Color.Transparent)),
+                                RoundedCornerShape(22.dp),
+                            )
+                            .padding(horizontal = 18.dp, vertical = 20.dp),
+                    ) {
+                        TimedWords(line, readable.getOrNull(index + 1)?.startMs, positionMs, focused, 10, onSeek, Modifier.fillMaxWidth())
+                    }
+                }
+            }
+        }
+        LaunchedEffect(active, style) {
+            if (active >= 0 && style == 10) listState.animateScrollToItem(active)
+        }
+        return
+    }
     if (style == 4 || style == 6 || style == 8) {
         val previous = readable.getOrNull(active - 1)
         val current = readable[active]
@@ -359,16 +433,26 @@ private fun TimedWords(
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         units.forEachIndexed { index, unit ->
-            val color = when {
+            val targetColor = when {
                 !focused -> if (line.startMs <= positionMs) Ink.Grey.copy(alpha = 0.65f) else Ink.Dim
                 index == activeWord -> Ink.White
                 index < activeWord -> Ink.White.copy(alpha = 0.78f)
                 else -> Ink.White.copy(alpha = 0.34f)
             }
+            val wordColor by animateColorAsState(
+                targetValue = targetColor,
+                animationSpec = spring(stiffness = 520f, dampingRatio = 0.82f),
+                label = "lyric-word-color",
+            )
+            val emphasis by animateFloatAsState(
+                targetValue = if (focused && index == activeWord) 1.045f else 1f,
+                animationSpec = spring(stiffness = 560f, dampingRatio = 0.78f),
+                label = "lyric-word-emphasis",
+            )
             Txt(
                 unit.text,
-                Type.Title.copy(fontSize = fontSize.sp, lineHeight = (fontSize + 8).sp),
-                color = color,
+                Type.Title.copy(fontSize = (fontSize * emphasis).sp, lineHeight = (fontSize + 8).sp),
+                color = wordColor,
             )
         }
     }
