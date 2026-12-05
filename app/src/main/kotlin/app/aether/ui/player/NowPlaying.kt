@@ -308,6 +308,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                     4 -> Color(0xFFB8B8B8)
                     5 -> Color(0xFFB58AE8)
                     6 -> Color(0xFF36BFE5)
+                    10 -> Color(0xFF9CCBFF)
                     else -> Color.Transparent
                 }
                 if (playerStyle != 0) Box(
@@ -499,7 +500,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                         modifier = Modifier.at(stage.dial),
                         liveGlass = false,
                     )
-                    2 -> WakeSeekBar(
+                    2, 10 -> WakeSeekBar(
                         positionMs = dialPosition.value,
                         durationMs = state.durationMs,
                         onSeek = { actions.playback.seekTo(it) },
@@ -581,7 +582,7 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int) {
     /** Centred between the keys either side: as far in on the left as the two keys reach on the right. */
     val heading = Spot(edge + 108.dp, top + 2.dp, w - (edge + 108.dp) * 2, 52.dp)
     val grabber = Spot(w / 2 - 36.dp, top + 2.dp, 72.dp, 16.dp)
-    private val radius = minOf((w - edge * 2) / 2, h * 0.2f) * when (style.coerceIn(0, 9)) {
+    private val radius = minOf((w - edge * 2) / 2, h * 0.2f) * when (style.coerceIn(0, 10)) {
         1 -> 0.94f
         2 -> 1.04f
         3 -> 0.90f
@@ -633,13 +634,14 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int) {
         val areaH = (song.y - 8.dp - areaTop).coerceAtLeast(120.dp)
         // Seven genuinely different artwork compositions, all measured against the available
         // space so the controls keep their clear touch targets on short and tall phones.
-        val aspect = when (style.coerceIn(0, 6)) {
+        val aspect = when (style.coerceIn(0, 10)) {
             1 -> 0.94f  // near-square, left anchored
             2 -> 0.72f  // tall portrait, right anchored
             3 -> 1.08f  // wide editorial frame
             4 -> 0.82f  // quiet, smaller portrait
             5 -> 0.76f  // large artwork-led portrait
             6 -> 0.86f  // Aurora's lifted portrait
+            10 -> 0.94f // Liquid Glass Stage: large, centered artwork
             else -> 0.80f
         }
         val widthFactor = when (style.coerceIn(0, 6)) {
@@ -649,6 +651,7 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int) {
             4 -> 0.66f
             5 -> 0.98f
             6 -> 0.84f
+            10 -> 1f
             else -> 1f
         }
         val pw = minOf((w - 60.dp) * widthFactor, areaH * aspect)
@@ -831,6 +834,7 @@ private fun RingControls(
         4 -> Color(0xFFD6D6D6) // minimal silver
         5 -> Color(0xFFD7A6FF) // artwork focus lilac
         6 -> Color(0xFF9DEBFF) // Aurora Glass cyan
+        10 -> Color(0xFFB7D8FF) // Liquid Glass Stage
         // Additional compositions keep Zephyr's own silver-white signal; materials do not rebrand it.
         else -> Ink.White
     }
@@ -977,6 +981,30 @@ private fun RingControls(
             }
             Spacer(Modifier.height(5.dp))
             PlayerControlKey(keys[3], accent, size = 64.dp)
+        }
+        return
+    }
+    if (playerStyle == 10) {
+        Column(
+            Modifier.at(stage.ring).fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Bottom,
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                keys.take(3).forEach { key ->
+                    GlassCircle(key.glyph, key.label, key.onClick, size = 42.dp, iconSize = 17.dp, lit = key.on || key.primary, backdrop = null)
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                keys.drop(4).forEach { key ->
+                    GlassCircle(key.glyph, key.label, key.onClick, size = 42.dp, iconSize = 17.dp, lit = key.on, backdrop = null)
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            keys.firstOrNull { it.primary }?.let { key ->
+                GlassCircle(key.glyph, key.label, key.onClick, size = 62.dp, iconSize = 27.dp, lit = true, backdrop = null)
+            }
         }
         return
     }
