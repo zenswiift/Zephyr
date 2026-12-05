@@ -329,10 +329,10 @@ fun SettingsScreen() {
                 }
                 Choice(
                     title = "How lyrics are drawn",
-                    detail = "Verse sets the song as a page that's sung, each word lighting as it's sung; touch a line to go to it. Constellations sets each word as a star in a night sky. Line writes the song by hand, as one unbroken line.",
-                    options = listOf("Verse", "Constellations", "Line"),
-                    selected = when (lyricsStyle) { 2 -> 0; 1 -> 2; else -> 1 },
-                    onSelect = { settings.setLyricsStyle(when (it) { 0 -> 2; 2 -> 1; else -> 0 }) },
+                    detail = "Keep Verse, Constellations and Line, or choose five more timed layouts: Karaoke follows each sung word, Cinema centres the current phrase, Editorial stacks verses, Ribbon brings the live line forward, and Pulse keeps the current verse in focus.",
+                    options = listOf("Verse", "Constellations", "Line", "Karaoke", "Cinema", "Editorial", "Ribbon", "Pulse"),
+                    selected = when (lyricsStyle) { 2 -> 0; 1 -> 2; 0 -> 1; else -> lyricsStyle.coerceIn(3, 7) },
+                    onSelect = { settings.setLyricsStyle(when (it) { 0 -> 2; 1 -> 0; 2 -> 1; else -> it }) },
                 )
                 Toggle(
                     "Words in Latin letters",
