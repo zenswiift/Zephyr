@@ -210,6 +210,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
         3 -> Color(0xFFC6A66A)
         4 -> Color(0xFFD6D6D6)
         5 -> Color(0xFFD7A6FF)
+        6 -> Color(0xFF9DEBFF)
         else -> Ink.Signal
     }
     val treatment = ArtTreatment.Cycle[treatmentIndex.mod(ArtTreatment.Cycle.size)]
