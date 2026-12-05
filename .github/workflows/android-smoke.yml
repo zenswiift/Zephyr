@@ -2,6 +2,9 @@ name: Android device smoke tests
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/aurora-glass-player
 
 permissions:
   contents: read
