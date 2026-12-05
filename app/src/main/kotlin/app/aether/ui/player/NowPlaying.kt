@@ -124,6 +124,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import app.aether.core.designsystem.component.ClockDial
+import app.aether.core.designsystem.component.WakeSeekBar
 import app.aether.core.designsystem.component.Icon
 import app.aether.core.designsystem.glass.liquidTouch
 import app.aether.core.designsystem.glass.rememberLiquidState
@@ -489,17 +490,33 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                }
                // Its foot (the dial, the ring and the keys either side), where it stands, the same way.
                Box(Modifier.fillMaxSize().bloom(window, player)) {
-                ClockDial(
-                    position = dialPosition,
-                    durationMs = state.durationMs,
-                    playing = state.isPlaying,
-                    onSeek = { actions.playback.seekTo(it) },
-                    onScrubbing = { scrubbing = it },
-                    running = !lyricsUp && shown,
-                    window = { automixWindow.value?.let { it.start to it.end } },
-                    handColor = dialAccent,
-                    modifier = Modifier.at(stage.dial),
-                )
+                when (playerStyle) {
+                    1 -> WakeSeekBar(
+                        positionMs = dialPosition.value,
+                        durationMs = state.durationMs,
+                        onSeek = { actions.playback.seekTo(it) },
+                        modifier = Modifier.at(stage.dial),
+                        liveGlass = false,
+                    )
+                    2 -> WakeSeekBar(
+                        positionMs = dialPosition.value,
+                        durationMs = state.durationMs,
+                        onSeek = { actions.playback.seekTo(it) },
+                        modifier = Modifier.at(stage.dial),
+                        liveGlass = true,
+                    )
+                    else -> ClockDial(
+                        position = dialPosition,
+                        durationMs = state.durationMs,
+                        playing = state.isPlaying,
+                        onSeek = { actions.playback.seekTo(it) },
+                        onScrubbing = { scrubbing = it },
+                        running = !lyricsUp && shown,
+                        window = { automixWindow.value?.let { it.start to it.end } },
+                        handColor = dialAccent,
+                        modifier = Modifier.at(stage.dial),
+                    )
+                }
                 // Over the dial, so its keys always take the touch where the two meet.
                 RingControls(
                     stage = stage,
