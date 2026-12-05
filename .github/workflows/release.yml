@@ -1,0 +1,100 @@
+name: Publish signed Zephyr release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Validate tag and release notes
+        id: release
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if [[ "$version" == "$GITHUB_REF_NAME" || ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a version tag such as v3.2.0."
+            exit 1
+          fi
+          notes="docs/releases/${GITHUB_REF_NAME}.md"
+          if [[ ! -s "$notes" ]]; then
+            echo "Missing release notes: $notes"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "notes=$notes" >> "$GITHUB_OUTPUT"
+      - name: Configure release signing key
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ZEPHYR_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ZEPHYR_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ZEPHYR_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ZEPHYR_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "Missing GitHub Actions secret: ZEPHYR_${name}"
+              exit 1
+            fi
+          done
+          key="$RUNNER_TEMP/zephyr-release.p12"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key"
+          test -s "$key"
+          {
+            echo "AETHER_KEYSTORE_FILE=$key"
+            echo "AETHER_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "AETHER_KEY_ALIAS=$KEY_ALIAS"
+            echo "AETHER_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - name: Run unit tests and Android lint
+        run: ./gradlew testDebugUnitTest :app:lintDebug --no-daemon --stacktrace
+      - name: Build signed release APK
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+      - name: Verify signature and prepare release asset
+        id: apk
+        shell: bash
+        env:
+          EXPECTED_CERT_SHA256: ${{ secrets.ZEPHYR_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$EXPECTED_CERT_SHA256" ]]; then
+            echo "Missing GitHub Actions secret: ZEPHYR_CERT_SHA256"
+            exit 1
+          fi
+          source_apk="app/build/outputs/apk/release/app-release.apk"
+          test -s "$source_apk"
+          apksigner_path="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$apksigner_path"
+          verification="$("$apksigner_path" verify --verbose --print-certs "$source_apk" 2>&1)"
+          printf '%s\n' "$verification"
+          actual="$(printf '%s\n' "$verification" | awk -F': ' '/certificate SHA-256 digest:/ {print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          expected="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          if [[ -z "$actual" || "$actual" != "$expected" ]]; then
+            echo "Release signing certificate does not match ZEPHYR_CERT_SHA256."
+            exit 1
+          fi
+          mkdir -p dist
+          apk="dist/Zephyr.${GITHUB_REF_NAME}.apk"
+          cp "$source_apk" "$apk"
+          sha256sum "$apk" | tee dist/SHA256SUMS.txt
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Zephyr ${{ steps.release.outputs.version }}
+          body_path: ${{ steps.release.outputs.notes }}
+          files: |
+            ${{ steps.apk.outputs.apk }}
+            dist/SHA256SUMS.txt
