@@ -296,7 +296,7 @@ fun SettingsScreen() {
             Section("VI", "Now Playing") {
                 Choice(
                     title = "Player appearance",
-                    detail = "Choose the compact player finish. Your playback controls and engine remain unchanged.",
+                    detail = "Choose the compact player's finish, artwork corners and progress colour, with matching light in Now Playing. Playback controls and the audio engine stay unchanged.",
                     options = listOf("Zephyr glass", "Apple-inspired", "Frosted glass", "Midnight luxury", "Minimal", "Artwork focus"),
                     selected = playerStyle.coerceIn(0, 5),
                     onSelect = { settings.setPlayerStyle(it) },
