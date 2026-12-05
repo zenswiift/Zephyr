@@ -15,9 +15,13 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - uses: gradle/actions/setup-gradle@v5
       - run: chmod +x gradlew
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+      - name: Run Android lint
+        run: ./gradlew :app:lintDebug --no-daemon --stacktrace
       - name: Build debug APK
         shell: bash
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+        run: set -o pipefail; ./gradlew :app:assembleDebug --no-daemon --stacktrace --warning-mode all 2>&1 | tee build.log
       - name: Show the errors
         if: failure()
         shell: bash
