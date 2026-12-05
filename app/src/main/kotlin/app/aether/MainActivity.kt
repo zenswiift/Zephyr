@@ -223,7 +223,7 @@ class MainActivity : ComponentActivity() {
                 metrics.getMetric(android.view.FrameMetrics.ANIMATION_DURATION) +
                 metrics.getMetric(android.view.FrameMetrics.LAYOUT_MEASURE_DURATION) +
                 metrics.getMetric(android.view.FrameMetrics.DRAW_DURATION)
-            val hz = display?.refreshRate ?: 60f
+            @Suppress("DEPRECATION")\n            val hz = windowManager.defaultDisplay?.refreshRate ?: 60f
             if (t > 1_000_000_000.0 / hz) late++
             val now = System.nanoTime()
             if (now - since >= 1_000_000_000L) {
