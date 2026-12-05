@@ -9,7 +9,7 @@ download reliability, or frame smoothness.
 - Unit tests and Android lint: `.github/workflows/build.yml`
 - Install-and-launch smoke test: `.github/workflows/android-smoke.yml` on API 29, 35 and 36
 - Signed release build and GitHub Release publication: `.github/workflows/release.yml`
-  after a version tag is pushed. It requires the four signing secrets documented in
+  after a version tag is pushed. It requires the five signing secrets documented in
   `docs/releasing.md`.
 
 ## Real-device matrix
