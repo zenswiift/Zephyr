@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
@@ -84,6 +85,7 @@ fun ClockDial(
     onScrubbing: (Boolean) -> Unit = {},
     running: Boolean = true,
     window: () -> Pair<Float, Float>? = { null },
+    handColor: Color = Ink.Signal,
 ) {
     val haptics = LocalHaptics.current
     val positionMs = position.value
@@ -251,8 +253,8 @@ fun ClockDial(
                     val a = PI.toFloat() * (1f - shown)
                     val dir = Offset(cos(a), -sin(a))
                     val foot = pivot + dir * (r * 0.74f)
-                    drawLine(Ink.Signal, foot, pivot + dir * (r + 7.dp.toPx()), strokeWidth = if (scrub != null) 2.4.dp.toPx() else 1.8.dp.toPx(), cap = StrokeCap.Round)
-                    drawCircle(Ink.Signal, radius = 2.6.dp.toPx(), center = foot)
+                    drawLine(handColor, foot, pivot + dir * (r + 7.dp.toPx()), strokeWidth = if (scrub != null) 2.4.dp.toPx() else 1.8.dp.toPx(), cap = StrokeCap.Round)
+                    drawCircle(handColor, radius = 2.6.dp.toPx(), center = foot)
                 }
             },
         )
