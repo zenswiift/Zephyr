@@ -92,7 +92,12 @@ fun MiniPlayer(state: PlaybackState, onOpen: () -> Unit, modifier: Modifier = Mo
     ) {
         Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp).align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
             if (face) Spacer(Modifier.size(44.dp))
-            else TreatedArtwork(track.artwork, ArtTreatment.Original, Modifier.size(44.dp).anchor(actions.anchors, PillArtKey).clip(Corners.Pill), sizeHintPx = 160)
+            else TreatedArtwork(
+                track.artwork,
+                ArtTreatment.Original,
+                Modifier.size(44.dp).anchor(actions.anchors, PillArtKey).clip(if (playerStyle == 0) Corners.Pill else shape),
+                sizeHintPx = 160,
+            )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 app.aether.core.designsystem.component.MarkedLine(track.title, track.explicit, Type.TitleSmall)
@@ -111,7 +116,15 @@ fun MiniPlayer(state: PlaybackState, onOpen: () -> Unit, modifier: Modifier = Mo
         Canvas(Modifier.fillMaxWidth().height(1.dp).align(Alignment.BottomCenter).padding(horizontal = 22.dp)) {
             val fraction = if (duration > 0) (position.value.toFloat() / duration).coerceIn(0f, 1f) else 0f
             drawLine(Ink.White.copy(alpha = 0.12f), Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
-            drawLine(Ink.White.copy(alpha = 0.8f), Offset(0f, 0f), Offset(size.width * fraction, 0f), 1.dp.toPx())
+            val progressColor = when (playerStyle) {
+                1 -> Color(0xFFA9C7FF)
+                2 -> Color(0xFFB8E8FF)
+                3 -> Color(0xFFC6A66A)
+                4 -> Color(0xFFD6D6D6)
+                5 -> Color(0xFFD7A6FF)
+                else -> Ink.White
+            }
+            drawLine(progressColor.copy(alpha = 0.92f), Offset(0f, 0f), Offset(size.width * fraction, 0f), 1.dp.toPx())
         }
     }
 }
