@@ -102,6 +102,7 @@ fun SettingsScreen() {
     val efficient by settings.efficient.collectAsStateWithLifecycle()
     val artwork by settings.artwork.collectAsStateWithLifecycle()
     val simpleGlass by settings.simpleGlass.collectAsStateWithLifecycle()
+    val playerStyle by settings.playerStyle.collectAsStateWithLifecycle()
     val lock60 by settings.lock60.collectAsStateWithLifecycle()
     val perfMeter by settings.perfMeter.collectAsStateWithLifecycle()
     val timedLyrics by settings.timedLyrics.collectAsStateWithLifecycle()
@@ -293,6 +294,13 @@ fun SettingsScreen() {
         }
         item {
             Section("VI", "Now Playing") {
+                Choice(
+                    title = "Player design",
+                    detail = "Choose the progress player shown at the foot of Now Playing. Classic keeps AETHER’s original dial; Clean uses a quiet Apple-inspired seek bar; Glass gives the same controls a frosted glass surface.",
+                    options = listOf("Classic dial", "Clean bar", "Glass bar"),
+                    selected = playerStyle.coerceIn(0, 2),
+                    onSelect = settings::setPlayerStyle,
+                )
                 Toggle(
                     "Timed lyrics",
                     "Words in time with the song, word by word where a library has them, from the lyrics libraries below. They're asked together and the best answer is kept; asking sends a song's title, artist, album and length, nothing else. Off, the music service's own words are shown.",
