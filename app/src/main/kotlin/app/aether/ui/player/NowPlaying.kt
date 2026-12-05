@@ -124,6 +124,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import app.aether.core.designsystem.component.ClockDial
+import app.aether.core.designsystem.component.WakeSeekBar
 import app.aether.core.designsystem.component.Icon
 import app.aether.core.designsystem.glass.liquidTouch
 import app.aether.core.designsystem.glass.rememberLiquidState
@@ -208,6 +209,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
     val coverWords by container.settings.coverWords.collectAsStateWithLifecycle()
     // The cover's light behind it, or black with the cover's faint glow, as it was.
     val coverLight by container.settings.coverLight.collectAsStateWithLifecycle()
+    val playerStyle by container.settings.playerStyle.collectAsStateWithLifecycle()
     val queueSheet = rememberDragState()
     // Where the music plays: this phone, or a TV on its Wi-Fi (the cast key, beside the video's).
     val castSheet = rememberDragState()
@@ -464,16 +466,32 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                }
                // Its foot (the dial, the ring and the keys either side), where it stands, the same way.
                Box(Modifier.fillMaxSize().bloom(window, player)) {
-                ClockDial(
-                    position = dialPosition,
-                    durationMs = state.durationMs,
-                    playing = state.isPlaying,
-                    onSeek = { actions.playback.seekTo(it) },
-                    onScrubbing = { scrubbing = it },
-                    running = !lyricsUp && shown,
-                    window = { automixWindow.value?.let { it.start to it.end } },
-                    modifier = Modifier.at(stage.dial),
-                )
+                when (playerStyle) {
+                    1 -> WakeSeekBar(
+                        positionMs = dialPosition.value,
+                        durationMs = state.durationMs,
+                        onSeek = { actions.playback.seekTo(it) },
+                        modifier = Modifier.at(stage.dial).align(Alignment.Center),
+                        liveGlass = false,
+                    )
+                    2 -> WakeSeekBar(
+                        positionMs = dialPosition.value,
+                        durationMs = state.durationMs,
+                        onSeek = { actions.playback.seekTo(it) },
+                        modifier = Modifier.at(stage.dial).align(Alignment.Center),
+                        liveGlass = true,
+                    )
+                    else -> ClockDial(
+                        position = dialPosition,
+                        durationMs = state.durationMs,
+                        playing = state.isPlaying && !lyricsUp && shown,
+                        onSeek = { actions.playback.seekTo(it) },
+                        onScrubbing = { scrubbing = it },
+                        running = !lyricsUp && shown,
+                        window = { automixWindow.value?.let { it.start to it.end } },
+                        modifier = Modifier.at(stage.dial),
+                    )
+                }
                 // Over the dial, so its keys always take the touch where the two meet.
                 RingControls(
                     stage = stage,
