@@ -1,5 +1,7 @@
 package app.aether.ui.settings
 
+import androidx.core.net.toUri
+
 import app.aether.player.CrossfadeRules
 import app.aether.ui.common.rememberPageListState
 import androidx.compose.animation.core.animateFloatAsState
@@ -227,7 +229,7 @@ fun SettingsScreen() {
                     Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Txt(folderName(tree), Type.Meta, color = Ink.Grey, modifier = Modifier.weight(1f))
                         GlassPill("Remove", small = true, onClick = {
-                            runCatching { context.contentResolver.releasePersistableUriPermission(android.net.Uri.parse(tree), android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                            runCatching { context.contentResolver.releasePersistableUriPermission(tree.toUri(), android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                             settings.removeLyricsFolder(tree)
                             scope.launch { container.localLyrics.forget() }
                         })
