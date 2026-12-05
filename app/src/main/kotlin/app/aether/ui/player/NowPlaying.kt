@@ -204,6 +204,14 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
     val dialPosition = remember(position) { HeldWhile(position) { player.visible } }
     val treatmentIndex by container.settings.artwork.collectAsStateWithLifecycle()
     val playerStyle by container.settings.playerStyle.collectAsStateWithLifecycle()
+    val dialAccent = when (playerStyle) {
+        1 -> Color(0xFFA9C7FF)
+        2 -> Color(0xFFB8E8FF)
+        3 -> Color(0xFFC6A66A)
+        4 -> Color(0xFFD6D6D6)
+        5 -> Color(0xFFD7A6FF)
+        else -> Ink.Signal
+    }
     val treatment = ArtTreatment.Cycle[treatmentIndex.mod(ArtTreatment.Cycle.size)]
     // The words laid across the cover (its tattoo): the listener can have the cover alone.
     val coverWords by container.settings.coverWords.collectAsStateWithLifecycle()
@@ -487,6 +495,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                     onScrubbing = { scrubbing = it },
                     running = !lyricsUp && shown,
                     window = { automixWindow.value?.let { it.start to it.end } },
+                    handColor = dialAccent,
                     modifier = Modifier.at(stage.dial),
                 )
                 // Over the dial, so its keys always take the touch where the two meet.
