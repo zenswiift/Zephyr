@@ -1,5 +1,7 @@
 package app.aether.update
 
+import androidx.core.net.toUri
+
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -194,7 +196,7 @@ private fun Filling(progress: Float) {
 
 private fun open(context: Context, url: String) {
     try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (_: ActivityNotFoundException) {
         // No browser: nothing to open it in.
     }
