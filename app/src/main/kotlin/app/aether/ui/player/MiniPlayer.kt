@@ -1,6 +1,6 @@
 package app.aether.ui.player
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Canvas\nimport androidx.compose.foundation.background\nimport androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Offset\nimport androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -37,7 +37,7 @@ import app.aether.core.designsystem.theme.Ink
 import app.aether.core.designsystem.theme.Type
 import app.aether.core.model.PlaybackState
 import app.aether.core.model.PlaybackStatus
-import app.aether.ui.LocalActions
+import app.aether.ui.LocalActions\nimport app.aether.ui.common.LocalContainer
 import app.aether.core.designsystem.motion.anchor
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -51,7 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun MiniPlayer(state: PlaybackState, onOpen: () -> Unit, modifier: Modifier = Modifier, face: Boolean = false) {
     val track = state.current ?: return
-    val actions = LocalActions.current
+    val actions = LocalActions.current\n    val container = LocalContainer.current\n    val playerStyle = container.settings.playerStyle.collectAsStateWithLifecycle().value\n    val shape = when (playerStyle) {\n        1 -> RoundedCornerShape(22.dp)\n        2 -> RoundedCornerShape(28.dp)\n        3 -> RoundedCornerShape(18.dp)\n        4 -> RoundedCornerShape(16.dp)\n        5 -> RoundedCornerShape(24.dp)\n        else -> Corners.Pill\n    }
     val haptics = LocalHaptics.current
     val liquid = rememberLiquidState()
     Box(
@@ -62,7 +62,16 @@ fun MiniPlayer(state: PlaybackState, onOpen: () -> Unit, modifier: Modifier = Mo
                 if (face) Modifier else Modifier
                     .anchor(actions.anchors, PillKey)
                     .semantics { contentDescription = "Now playing: ${track.title}, ${track.artistLine}. Open" }
-                    .liquidGlass(Corners.Pill, GlassWeight.Control, liquid)
+                    .then(
+                        when (playerStyle) {
+                            1 -> Modifier.clip(shape).background(Color(0xFF111318).copy(alpha = 0.96f))
+                            2 -> Modifier.clip(shape).background(Color.White.copy(alpha = 0.10f)).border(1.dp, Color.White.copy(alpha = 0.20f), shape)
+                            3 -> Modifier.clip(shape).background(Color(0xFF090909)).border(1.dp, Color(0xFFC6A66A).copy(alpha = 0.72f), shape)
+                            4 -> Modifier.clip(shape).background(Color(0xFF080808).copy(alpha = 0.94f)).border(1.dp, Color.White.copy(alpha = 0.08f), shape)
+                            5 -> Modifier.clip(shape).background(Color(0xFF171717).copy(alpha = 0.90f)).border(1.dp, Color.White.copy(alpha = 0.16f), shape)
+                            else -> Modifier.liquidGlass(Corners.Pill, GlassWeight.Control, liquid)
+                        },
+                    )
                     .liquidTouch(liquid, LocalReduceMotion.current, childrenFirst = true) { onOpen() }
                     .pointerInput(Unit) { detectVerticalDragGestures { _, dy -> if (dy < -12) onOpen() } },
             ),
