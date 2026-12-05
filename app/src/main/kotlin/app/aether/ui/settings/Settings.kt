@@ -283,7 +283,7 @@ fun SettingsScreen() {
                 Toggle("Full screen", "Android's bars hidden, the clock above and the keys below, so the page has the whole screen. A swipe from the edge brings them for a moment.", fullScreen) { settings.setFullScreen(!fullScreen) }
                 Choice(
                     title = "Glass",
-                    detail = "Simple is PODIUM's glass: frosted, lit at the rim, the screen's edges fading to black. Liquid bends light at every edge and frosts the screen's edges live; it asks much more of the phone.",
+                    detail = "Simple is frosted, lit at the rim, with the screen's edges fading to black. Liquid bends light at every edge and frosts the screen's edges live; it asks much more of the phone.",
                     options = listOf("Simple", "Liquid"),
                     selected = if (simpleGlass) 0 else 1,
                     onSelect = { settings.setSimpleGlass(it == 0) },
@@ -427,6 +427,7 @@ fun SettingsScreen() {
             Section("XI", "About") {
                 Spacer(Modifier.height(16.dp))
                 Txt("Zephyr ${container.updates.version}", Type.TitleSmall)
+                Txt("Developer: Zephyr", Type.Meta, color = Ink.Grey)
                 // What went wrong last time Zephyr closed by itself: kept on the phone, sent only if you send it.
                 var crash by remember { mutableStateOf(app.aether.CrashNote.read(context)) }
                 crash?.let { note ->
@@ -443,7 +444,7 @@ fun SettingsScreen() {
                     }
                 }
                 Paragraph(
-                    "Free software under the GNU GPL v3. Built on PODIUM's, LastWave's, BitChord's and NewPipe's work, Media3, Coil and Kyant's Backdrop; set in Pinyon Script, EB Garamond, Montserrat and JetBrains Mono (SIL Open Font License).",
+                    "Free software under the GNU GPL v3.",
                     top = 6.dp,
                 )
             }
