@@ -574,7 +574,7 @@ private fun AddedSource(
 
 /** A folder the listener chose, by its path below the storage's root ("Music/Lyrics"). */
 private fun folderName(tree: String): String = runCatching {
-    val id = android.provider.DocumentsContract.getTreeDocumentId(android.net.Uri.parse(tree))
+    val id = android.provider.DocumentsContract.getTreeDocumentId(tree.toUri())
     id.substringAfter(':').ifBlank { "the phone's storage" }
 }.getOrDefault("a folder")
 
