@@ -1,4 +1,4 @@
-> **Zephyr** is a music app project by [@zenswiift](https://github.com/zenswiift), based on [AETHER](https://github.com/GHOSTxASR/AETHER) by GHOSTxASR (GPL-3.0). The original license and credits stay in this repository. The text below is still the original AETHER README and will be rewritten as Zephyr changes.
+> **Zephyr** is a music app project by [@zenswiift](https://github.com/zenswiift), based on [AETHER](https://github.com/GHOSTxASR/AETHER) by GHOSTxASR (GPL-3.0). The original license and credits stay in this repository. The documentation below describes the inherited app; Zephyr-specific changes are identified as they are completed.
 
 <h1 align="center">ZEPHYR</h1>
 
@@ -8,7 +8,7 @@ Built around the sound. Unlike anything you've used.
 </p>
 
 <p align="center">
-  <a href="https://github.com/zenswiift/Zephyr/releases"><img alt="Download the APK" src="https://img.shields.io/badge/Download-APK-ffffff?style=for-the-badge&labelColor=000000" /></a>
+  <a href="https://github.com/zenswiift/Zephyr/releases"><img alt="Zephyr releases" src="https://img.shields.io/badge/Zephyr-Releases-ffffff?style=for-the-badge&labelColor=000000" /></a>
   <a href="https://github.com/zenswiift/Zephyr/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/zenswiift/Zephyr?style=for-the-badge&labelColor=000000&color=ffffff" /></a>
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-ffffff?style=for-the-badge&labelColor=000000" /></a>
   <img alt="Android 10 or later" src="https://img.shields.io/badge/Android-10%2B-ffffff?style=for-the-badge&labelColor=000000" />
@@ -36,14 +36,13 @@ It plays all of YouTube Music and your own files through an audio path that repo
 
 ## Download
 
-> Zephyr is currently being adapted from the upstream AETHER project. Do not use upstream AETHER APK links as Zephyr releases; only builds published in this repository are Zephyr builds.
+> Zephyr is being adapted from the upstream AETHER project. The upstream APK is **not** a Zephyr release. Download a Zephyr build only if one has been published in this repository.
 
+1. Open the [Zephyr Releases](https://github.com/zenswiift/Zephyr/releases) page.
+2. Download an APK if a Zephyr release is available.
+3. Install it on an Android device and open Zephyr.
 
-1. Download **[AETHER v3.1.apk](https://github.com/GHOSTxASR/AETHER/releases/latest/download/AETHER.v3.1.apk)** from the latest release.
-2. Open it on your phone. Android asks once to allow installs from your browser or file manager.
-3. Open AETHER and press play.
-
-Needs Android 10 or later. Every release is signed with the same key, so new versions install over old ones and keep your library.
+The inherited project targets Android 10 or later. Zephyr's release signing and installation notes will be added when its first release is published.
 
 ## Zero nonsense
 
