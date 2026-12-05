@@ -1,36 +1,32 @@
 # Publishing a Zephyr release
 
-This is the release process for Zephyr. Several signing identifiers below still contain the
-upstream AETHER name because they are inherited build configuration; keep them unchanged unless
-the application ID, signing key and update path are migrated together.
+This is the release process for Zephyr, an independent app (`app.zephyr`) based on AETHER. It is
+a different app from AETHER, with its own signing key. AETHER's private release key belongs to its
+author and is not used here.
 
-## The signing key
+## Beta and stable releases
 
-The existing PKCS12 keystore (RSA 4096, alias `aether`, valid 10,000 days) lives outside the repo,
-in `%USERPROFILE%\.aether-release\`, with its passwords in `keystore.properties` beside it.
-A copy of that file sits in the project root, which git ignores. `app/build.gradle.kts` reads it,
-or the legacy `AETHER_KEYSTORE_FILE`, `AETHER_KEYSTORE_PASSWORD`, `AETHER_KEY_ALIAS` and
-`AETHER_KEY_PASSWORD` environment variables. Without either source, the release APK is built
-unsigned.
-
-**Back the keystore up** (a password manager and an offline copy). Every Zephyr update must be
-signed with the same key as the installed Zephyr build. An APK signed with a different key cannot
-update that installation. Do not rename the legacy keystore alias, file path or environment
-variables as part of a branding-only change.
+- **Beta** (`v0.1.0-beta.1`): push a tag like that, with notes in `docs/releases/<tag>.md`. The
+  `prerelease.yml` workflow builds a release APK signed with the public test key in `debug.keystore`
+  and publishes a GitHub **pre-release**. Use it for test builds only: anyone can sign an APK with that key.
+- **Stable** (`v1.0.0`): needs Zephyr's own private key, kept outside the repo and backed up (a
+  password manager and an offline copy). Every update must be signed with the same key as the installed
+  build, or Android refuses to install it over the old one. Create it once with `keytool -genkeypair`
+  (RSA 4096, alias `zephyr`), then add the secrets below.
 
 ### GitHub Actions signing secrets
 
 The tag-triggered release workflow needs these repository Actions secrets:
 
-- `ZEPHYR_KEYSTORE_BASE64`: base64-encoded contents of the existing PKCS12 keystore.
+- `ZEPHYR_KEYSTORE_BASE64`: base64-encoded contents of the PKCS12 keystore.
 - `ZEPHYR_KEYSTORE_PASSWORD`: keystore password.
 - `ZEPHYR_KEY_ALIAS`: signing key alias.
 - `ZEPHYR_KEY_PASSWORD`: key password.
 - `ZEPHYR_CERT_SHA256`: expected signing-certificate SHA-256 fingerprint (hex, colons optional).
 
-Add them under **Settings → Secrets and variables → Actions**. Encode the existing keystore
+Add them under **Settings → Secrets and variables → Actions**. Encode your keystore
 locally (for example, `base64 -w 0 path/to/keystore.p12` on Linux). Obtain the fingerprint with
-`keytool -list -v -keystore path/to/keystore.p12 -alias aether` and copy its SHA-256 value into
+`keytool -list -v -keystore path/to/keystore.p12 -alias zephyr` and copy its SHA-256 value into
 `ZEPHYR_CERT_SHA256`. Never paste the keystore, private key, or passwords into chat, issues,
 commits, or workflow logs. The workflow writes the keystore only into the runner's temporary
 directory, runs unit tests and lint, verifies the APK certificate against `ZEPHYR_CERT_SHA256`,
