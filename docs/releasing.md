@@ -7,7 +7,7 @@ the application ID, signing key and update path are migrated together.
 ## The signing key
 
 The existing PKCS12 keystore (RSA 4096, alias `aether`, valid 10,000 days) lives outside the repo,
-in `%USERPROFILE%\\.aether-release\\`, with its passwords in `keystore.properties` beside it.
+in `%USERPROFILE%\.aether-release\`, with its passwords in `keystore.properties` beside it.
 A copy of that file sits in the project root, which git ignores. `app/build.gradle.kts` reads it,
 or the legacy `AETHER_KEYSTORE_FILE`, `AETHER_KEYSTORE_PASSWORD`, `AETHER_KEY_ALIAS` and
 `AETHER_KEY_PASSWORD` environment variables. Without either source, the release APK is built
@@ -29,7 +29,13 @@ The tag-triggered release workflow needs these repository Actions secrets:
 - `ZEPHYR_CERT_SHA256`: expected signing-certificate SHA-256 fingerprint (hex, colons optional).
 
 Add them under **Settings → Secrets and variables → Actions**. Encode the existing keystore
-locally (for example, `base64 -w 0 path/to/keystore.p12` on Linux). Obtain the fingerprint with\n`keytool -list -v -keystore path/to/keystore.p12 -alias aether` and copy its SHA-256 value into\n`ZEPHYR_CERT_SHA256`. Never paste the keystore,
+locally (for example, `base64 -w 0 path/to/keystore.p12` on Linux). Obtain the fingerprint with
+`keytool -list -v -keystore path/to/keystore.p12 -alias aether` and copy its SHA-256 value into
+`ZEPHYR_CERT_SHA256`. Never paste the keystore, private key, or passwords into chat, issues,
+commits, or workflow logs. The workflow writes the keystore only into the runner's temporary
+directory, runs unit tests and lint, verifies the APK certificate against `ZEPHYR_CERT_SHA256`,
+and publishes only after a version tag is pushed. If a secret is missing or the certificate
+differs, it stops without publishing.
 private key, or passwords into chat, issues, commits, or workflow logs. The workflow writes the
 keystore only into the runner's temporary directory, verifies the resulting APK signature, and
 publishes only after a version tag is pushed. If a secret is missing, it stops before building.
