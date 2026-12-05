@@ -123,6 +123,7 @@ fun SettingsScreen() {
     val romanise by settings.romanise.collectAsStateWithLifecycle()
     val latinFirst by settings.latinFirst.collectAsStateWithLifecycle()
     val coverLight by settings.coverLight.collectAsStateWithLifecycle()
+    val fullScreenDesign by settings.fullScreenDesign.collectAsStateWithLifecycle()
     val sourcesOff by settings.lyricsSourcesOff.collectAsStateWithLifecycle()
     val eqShaping by container.equaliser.shaping.collectAsStateWithLifecycle()
     val updatesAutomatic by container.updates.automatic.collectAsStateWithLifecycle()
@@ -300,6 +301,13 @@ fun SettingsScreen() {
         }
         item {
             Section("VI", "Now Playing") {
+                Choice(
+                    title = "Full-screen design",
+                    detail = "Artwork Flow gives the cover an immersive, artwork-led stage with Zephyr's ambient colour. Discovery Flow brings the track and artist forward in a discovery-style composition. Both keep the same playback, lyrics and queue.",
+                    options = listOf("Zephyr original", "Artwork Flow", "Discovery Flow"),
+                    selected = fullScreenDesign.coerceIn(0, 2),
+                    onSelect = { settings.setFullScreenDesign(it) },
+                )
                 Choice(
                     title = "Player appearance",
                     detail = "Choose the full-screen Now Playing look. Presets change artwork framing, ambient light and controls; Apple-inspired uses a clean seek bar, Frosted glass uses a liquid-glass seek bar, and the other presets keep the radial dial.",
