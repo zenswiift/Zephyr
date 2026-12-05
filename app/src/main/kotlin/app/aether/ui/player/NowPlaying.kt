@@ -268,7 +268,7 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val top = insets.calculateTopPadding()
         val bottom = insets.calculateBottomPadding()
-        val stage = remember(maxWidth, maxHeight, top, bottom, playerStyle) { Stage(maxWidth, maxHeight, top, bottom, playerStyle) }
+        val stage = remember(maxWidth, maxHeight, top, bottom, playerStyle, fullScreenDesign) { Stage(maxWidth, maxHeight, top, bottom, playerStyle, fullScreenDesign) }
         val screen = with(LocalDensity.current) { maxHeight.toPx() }
         SideEffect { lyricsPane.travelPx = screen }
         // While the words' page follows the song, a pull down anywhere on it takes the lyrics away;
@@ -584,7 +584,7 @@ private fun Modifier.at(spot: Spot): Modifier = this.offset(spot.x, spot.y).size
  * refracts, and the glass) are laid out from it, so they always agree. From the foot up: the dial,
  * the capsule, the song; the print takes what's left, at 4:5.
  */
-private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int) {
+private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int, private val design: Int) {
     private val edge = Space.edge
     val close = Spot(edge, top + 6.dp, 44.dp, 44.dp)
     val film = Spot(w - edge - 44.dp, top + 6.dp, 44.dp, 44.dp)
@@ -647,36 +647,51 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp, private val style: Int) {
         val areaH = (song.y - 8.dp - areaTop).coerceAtLeast(120.dp)
         // Seven genuinely different artwork compositions, all measured against the available
         // space so the controls keep their clear touch targets on short and tall phones.
-        val aspect = when (style.coerceIn(0, 6)) {
-            1 -> 0.94f  // near-square, left anchored
-            2 -> 0.72f  // tall portrait, right anchored
-            3 -> 1.08f  // wide editorial frame
-            4 -> 0.82f  // quiet, smaller portrait
-            5 -> 0.76f  // large artwork-led portrait
-            6 -> 0.86f  // Aurora's lifted portrait
-            else -> 0.80f
+        val aspect = when (design) {
+            1 -> 0.96f // Artwork Flow: expansive, almost-square cover
+            2 -> 0.78f // Discovery Flow: taller editorial artwork
+            else -> when (style.coerceIn(0, 6)) {
+                1 -> 0.94f  // near-square, left anchored
+                2 -> 0.72f  // tall portrait, right anchored
+                3 -> 1.08f  // wide editorial frame
+                4 -> 0.82f  // quiet, smaller portrait
+                5 -> 0.76f  // large artwork-led portrait
+                6 -> 0.86f  // Aurora's lifted portrait
+                else -> 0.80f
+            }
         }
-        val widthFactor = when (style.coerceIn(0, 6)) {
-            1 -> 0.88f
-            2 -> 0.74f
-            3 -> 0.96f
-            4 -> 0.66f
-            5 -> 0.98f
-            6 -> 0.84f
-            else -> 1f
+        val widthFactor = when (design) {
+            1 -> 1f
+            2 -> 0.88f
+            else -> when (style.coerceIn(0, 6)) {
+                1 -> 0.88f
+                2 -> 0.74f
+                3 -> 0.96f
+                4 -> 0.66f
+                5 -> 0.98f
+                6 -> 0.84f
+                else -> 1f
+            }
         }
         val pw = minOf((w - 60.dp) * widthFactor, areaH * aspect)
         val ph = pw / aspect
-        val x = when (style.coerceIn(0, 6)) {
-            1 -> edge + 6.dp
-            2 -> w - edge - 6.dp - pw
-            else -> (w - pw) / 2
+        val x = when (design) {
+            2 -> edge + (w - edge * 2 - pw) * 0.12f
+            else -> when (style.coerceIn(0, 6)) {
+                1 -> edge + 6.dp
+                2 -> w - edge - 6.dp - pw
+                else -> (w - pw) / 2
+            }
         }
-        val y = when (style.coerceIn(0, 6)) {
-            4 -> areaTop + areaH - ph
-            5 -> areaTop
-            6 -> areaTop + (areaH - ph) * 0.62f
-            else -> areaTop + (areaH - ph) / 2
+        val y = when (design) {
+            1 -> areaTop + (areaH - ph) * 0.46f
+            2 -> areaTop + (areaH - ph) * 0.34f
+            else -> when (style.coerceIn(0, 6)) {
+                4 -> areaTop + areaH - ph
+                5 -> areaTop
+                6 -> areaTop + (areaH - ph) * 0.62f
+                else -> areaTop + (areaH - ph) / 2
+            }
         }
         print = Spot(x, y, pw, ph)
         screen = Spot(0.dp, print.y, w, ph)
