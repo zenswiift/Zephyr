@@ -2,6 +2,9 @@ name: Android device smoke tests
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/aurora-glass-player
 
 permissions:
   contents: read
@@ -43,11 +46,8 @@ jobs:
           script: |
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell am force-stop app.zephyr.debug
-            adb shell am start -W -n app.zephyr.debug/app.aether.MainActivity
+            adb shell am start -W -n app.zephyr.debug/app.aether.MainActivity | tee /tmp/zephyr-launch.txt
+            grep -q 'Status: ok' /tmp/zephyr-launch.txt || { echo "Zephyr activity did not report a successful launch"; exit 1; }
             sleep 12
-            if ! adb shell pidof app.zephyr.debug >/dev/null; then
-              adb logcat -d -t 1200
-              echo "Zephyr process exited after launch on API ${{ matrix.api-level }}"
-              exit 1
-            fi
-            adb logcat -d -t 1200 | grep -E "FATAL EXCEPTION|AndroidRuntime" || true
+            adb shell pidof app.zephyr.debug >/dev/null || { adb logcat -d -t 1200; echo "Zephyr process exited after launch on API ${{ matrix.api-level }}"; exit 1; }
+            if adb logcat -d -t 1200 | grep -E "FATAL EXCEPTION|AndroidRuntime"; then echo "Android runtime exception detected after Zephyr launch"; exit 1; fi
