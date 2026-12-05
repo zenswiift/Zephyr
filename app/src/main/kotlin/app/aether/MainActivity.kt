@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
         // edge shows them for a moment. The pages keep the room the bars take, so nothing moves under
         // the camera or jumps when they come and go.
         lifecycleScope.launch { container.settings.fullScreen.collect(::applyFullScreen) }
+        lifecycleScope.launch { container.settings.lightTheme.collect(::applySystemBarAppearance) }
         lifecycleScope.launch { container.settings.lock60.collect(::applyFrameRate) }
         lifecycleScope.launch { container.settings.perfMeter.collect(::applyPerfMeter) }
         // Every screen paints its own black from its first frame; the window's black beneath it was
@@ -58,6 +59,12 @@ class MainActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) applyFullScreen((application as AetherApp).container.settings.fullScreen.value)
+    }
+
+    private fun applySystemBarAppearance(light: Boolean) {
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = light
+        controller.isAppearanceLightNavigationBars = light
     }
 
     private fun applyFullScreen(on: Boolean) {
