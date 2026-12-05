@@ -136,7 +136,7 @@ What changed and when is in [`CHANGELOG.md`](CHANGELOG.md). Design and engineeri
 
 ## Credits
 
-Zephyr incorporates upstream components and third-party work including PODIUM, LastWave-native and BitChord (GPL-3.0), Kyant's Backdrop, Media3, Coil, [AutoEq](https://github.com/jaakkopasanen/AutoEq), headphone measurement contributors and Phosphor Icons. Required upstream attribution and licence notices are retained. Everything is listed with its licence in [`third_party/NOTICES.md`](third_party/NOTICES.md), and the statue photographers in [`third_party/STATUE_PHOTOS.md`](third_party/STATUE_PHOTOS.md).
+Zephyr incorporates upstream components and third-party work including PODIUM, LastWave-native and BitChord (GPL-3.0), Kyant's Backdrop, Media3, Coil, [AutoEq](https://github.com/jaakkopasanen/AutoEq), headphone measurement contributors and Phosphor Icons. The upstream application is [AETHER by GHOSTxASR](https://github.com/GHOSTxASR/AETHER); this origin credit, required GPL-3.0 notices and third-party licence notices are retained. Everything is listed with its licence in [`third_party/NOTICES.md`](third_party/NOTICES.md), and the statue photographers in [`third_party/STATUE_PHOTOS.md`](third_party/STATUE_PHOTOS.md).
 
 ## Licence
 
