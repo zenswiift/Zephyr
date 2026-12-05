@@ -102,6 +102,7 @@ fun SettingsScreen() {
     val efficient by settings.efficient.collectAsStateWithLifecycle()
     val artwork by settings.artwork.collectAsStateWithLifecycle()
     val simpleGlass by settings.simpleGlass.collectAsStateWithLifecycle()
+    val lightTheme by settings.lightTheme.collectAsStateWithLifecycle()
     val playerStyle by settings.playerStyle.collectAsStateWithLifecycle()
     val lock60 by settings.lock60.collectAsStateWithLifecycle()
     val perfMeter by settings.perfMeter.collectAsStateWithLifecycle()
@@ -278,6 +279,7 @@ fun SettingsScreen() {
         }
         item {
             Section("V", "Feel") {
+                Toggle("Light theme", "A bright, paper-like palette throughout the app. Turn it off to return to the original dark room.", lightTheme) { settings.setLightTheme(!lightTheme) }
                 Toggle("Haptics", "A light touch you can feel on the actions that matter.", haptics) { settings.setHaptics(!haptics) }
                 Toggle("Reduce motion", "No stretch, ripples or drifting. Also follows your phone's setting.", reduce) { settings.setReduceMotion(!reduce) }
                 Toggle("Full screen", "Android's bars hidden, the clock above and the keys below, so the page has the whole screen. A swipe from the edge brings them for a moment.", fullScreen) { settings.setFullScreen(!fullScreen) }
