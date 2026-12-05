@@ -22,11 +22,24 @@ jobs:
       - name: Build debug APK
         shell: bash
         run: set -o pipefail; ./gradlew :app:assembleDebug --no-daemon --stacktrace --warning-mode all 2>&1 | tee build.log
-      - name: Show the errors
+      - name: Show build errors
         if: failure()
         shell: bash
         run: |
-          grep -E "^e: |error:|Execution failed|What went wrong" build.log | head -9 | sed 's/%/%25/g' | while IFS= read -r line; do echo "::error::${line}"; done
+          if [[ -f build.log ]]; then grep -E "^e: |error:|Execution failed|What went wrong" build.log | head -20 || true; fi
+      - name: Show lint report
+        if: failure()
+        shell: bash
+        run: |
+          report="app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt"
+          if [[ -f "$report" ]]; then cat "$report"; fi
+      - name: Upload lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-reports
+          path: app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: apk
