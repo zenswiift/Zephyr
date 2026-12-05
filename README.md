@@ -1,4 +1,4 @@
-> **Zephyr** is a music app project by [@zenswiift](https://github.com/zenswiift), based on [AETHER](https://github.com/GHOSTxASR/AETHER) by GHOSTxASR (GPL-3.0). The original license and credits stay in this repository. The documentation below describes the inherited app; Zephyr-specific changes are identified as they are completed.
+> **Zephyr** is a music player for Android by [@zenswiift](https://github.com/zenswiift). This repository includes GPL-3.0-licensed upstream components; their required notices and attribution are preserved in the Credits and licence files.
 
 <h1 align="center">ZEPHYR</h1>
 
@@ -15,17 +15,17 @@ Built around the sound. Unlike anything you've used.
 </p>
 
 <p align="center">
-  <img src="docs/images/listen.jpg" width="24%" alt="The homepage, with a statue of Hera in halftone">
-  <img src="docs/images/morph.jpg" width="24%" alt="The halftone dots of one statue reassembling into another">
-  <img src="docs/images/now-playing.jpg" width="24%" alt="Now Playing, the album's film fading in an arc round the dial">
-  <img src="docs/images/artist.jpg" width="24%" alt="An artist's page, with their own lettering">
+  <img src="site/assets/screens/listen.webp" width="24%" alt="Zephyr Listen screen">
+  <img src="site/assets/screens/folders.webp" width="24%" alt="Zephyr library and folders screen">
+  <img src="site/assets/screens/now-playing.webp" width="24%" alt="Zephyr Now Playing screen">
+  <img src="site/assets/screens/artist.webp" width="24%" alt="Zephyr artist screen">
 </p>
 
 <p align="center">
-  <img src="docs/images/home-folders.jpg" width="24%" alt="The homepage's playlists as glass folders">
-  <img src="docs/images/equaliser.jpg" width="24%" alt="The equaliser, showing the measured correction for AirPods Max">
-  <img src="docs/images/card-profile.jpg" width="24%" alt="A profile card in brushed silver">
-  <img src="docs/images/card-song.jpg" width="24%" alt="A song card in black metal">
+  <img src="site/assets/screens/folders.webp" width="24%" alt="Zephyr folders screen">
+  <img src="site/assets/screens/equaliser.webp" width="24%" alt="Zephyr equaliser screen">
+  <img src="site/assets/media/share.jpg" width="24%" alt="Zephyr share artwork">
+  <img src="site/assets/media/share.jpg" width="24%" alt="Zephyr share artwork">
 </p>
 
 Zephyr is made the way a fine watch is made: every part considered, nothing there for show. Pure black. One glass. Three typefaces. The only colour on the screen comes from the music you're playing.
@@ -36,7 +36,7 @@ It plays all of YouTube Music and your own files through an audio path that repo
 
 ## Download
 
-> Zephyr is being adapted from the upstream AETHER project. The upstream APK is **not** a Zephyr release. Download a Zephyr build only if one has been published in this repository.
+> The upstream APK is **not** a Zephyr release. Download a Zephyr build only if one has been published in this repository.
 
 1. Open the [Zephyr Releases](https://github.com/zenswiift/Zephyr/releases) page.
 2. Download an APK if a Zephyr release is available.
@@ -136,10 +136,10 @@ What changed and when is in [`CHANGELOG.md`](CHANGELOG.md). Design and engineeri
 
 ## Credits
 
-The original AETHER project stands on PODIUM, LastWave-native and BitChord (GPL-3.0), Kyant's Backdrop, Media3, Coil, [AutoEq](https://github.com/jaakkopasanen/AutoEq) and the people who measured the headphones, and Phosphor Icons. Everything is listed with its licence in [`third_party/NOTICES.md`](third_party/NOTICES.md), and the statue photographers in [`third_party/STATUE_PHOTOS.md`](third_party/STATUE_PHOTOS.md).
+Zephyr incorporates upstream components and third-party work including PODIUM, LastWave-native and BitChord (GPL-3.0), Kyant's Backdrop, Media3, Coil, [AutoEq](https://github.com/jaakkopasanen/AutoEq), headphone measurement contributors and Phosphor Icons. Required upstream attribution and licence notices are retained. Everything is listed with its licence in [`third_party/NOTICES.md`](third_party/NOTICES.md), and the statue photographers in [`third_party/STATUE_PHOTOS.md`](third_party/STATUE_PHOTOS.md).
 
 ## Licence
 
 [GPL-3.0](LICENSE). Third-party parts keep their own licences and notices.
 
-Zephyr is an independent project, derived from AETHER. It isn't affiliated with or endorsed by YouTube, Google, Apple or any headphone maker named here, and all music, artwork and trademarks belong to their owners.
+Zephyr is an independent project and is not affiliated with or endorsed by YouTube, Google, Apple or any headphone maker named here. All music, artwork and trademarks belong to their respective owners. Required notices for incorporated upstream GPL-3.0 components remain in this repository.
