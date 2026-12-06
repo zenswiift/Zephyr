@@ -362,7 +362,7 @@ async function start() {
   try {
     dots = new Dots(document.getElementById('dots'))
   } catch (e) {
-    console.warn('AETHER: the dots need WebGL', e)
+    console.warn('Zephyr: the dots need WebGL', e)
     document.documentElement.classList.add('no-gl')
     lift()
     return
