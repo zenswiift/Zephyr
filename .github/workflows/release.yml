@@ -55,6 +55,33 @@ jobs:
           echo "Validating PKCS12 keystore and store password..."
           keytool -list -storetype PKCS12 -keystore "$key" -storepass "$KEYSTORE_PASSWORD" >/dev/null
           echo "Keystore container and store password validated."
+          cat > "$RUNNER_TEMP/ValidatePkcs12.java" <<'JAVA'
+          import java.io.FileInputStream;
+          import java.security.Key;
+          import java.security.KeyStore;
+          public class ValidatePkcs12 {
+            public static void main(String[] args) throws Exception {
+              String path = System.getenv("KEYSTORE_PATH");
+              String alias = System.getenv("KEY_ALIAS");
+              char[] storePassword = System.getenv("KEYSTORE_PASSWORD").toCharArray();
+              char[] keyPassword = System.getenv("KEY_PASSWORD").toCharArray();
+              KeyStore store = KeyStore.getInstance("PKCS12");
+              try (FileInputStream input = new FileInputStream(path)) {
+                store.load(input, storePassword);
+              }
+              if (!store.containsAlias(alias)) {
+                throw new IllegalArgumentException("ZEPHYR_KEY_ALIAS does not exist in the PKCS12 keystore.");
+              }
+              Key key = store.getKey(alias, keyPassword);
+              if (!(key instanceof java.security.PrivateKey)) {
+                throw new IllegalArgumentException("The selected alias does not contain a private signing key.");
+              }
+              System.out.println("PKCS12 store password, alias, and private-key password validated.");
+            }
+          }
+          JAVA
+          javac "$RUNNER_TEMP/ValidatePkcs12.java"
+          KEYSTORE_PATH="$key" java -cp "$RUNNER_TEMP" ValidatePkcs12
           {
             echo "AETHER_KEYSTORE_FILE=$key"
             echo "AETHER_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
